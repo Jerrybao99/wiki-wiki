@@ -13,7 +13,7 @@
 ### 1. 三阶段检索
 
 1. **Stage 1 — 索引筛选（必经）**：先读取 `02-wiki/index.md` 与候选页 Frontmatter 的 `summary`，快速圈定相关页面。
-2. **Stage 2 — 全文与关系检索**：再按关键词、同义词、英文名与 `aliases` 做检索（优先使用 `obsidian-cli` 查询双链、标签与属性；Obsidian 未运行时使用本地全文检索）。
+2. **Stage 2 — 全文与关系检索**：再按关键词、同义词、英文名与 `aliases` 做检索。优先使用 `obsidian-cli` 查询双链、标签与属性，Obsidian 未运行或 CLI 不可用时使用本地全文检索。
 3. **Stage 3 — 可选语义补充（`.qmd/` 已安装时）**：
    - 本地已启用项目隔离 QMD 时（可用 `python3 scripts/wiki_qmd.py status` 检查），若向量索引已就绪，默认运行 `python3 scripts/wiki_qmd.py vsearch "<问题>"` 补充跨词意译召回（注：冷启动 `vsearch` 会加载本地查询扩展模型，纯 CPU 环境下约需 50–60 秒；精确短语快速检索可用亚秒级的 `search`，仅在需要查询扩展 + 本地 LLM 重排时按需选用 `query`）；**若用户明确选择仅 BM25 检索（未启用向量模型）**，查询改用 `python3 scripts/wiki_qmd.py search "<关键词>"`，不自动触发向量生成。
    - 默认仅检索 `wiki` 集合（对应 `02-wiki/`，已排除 `index.md` 与 `log.md`）；仅需回溯原始档案时才显式传 `-c raw`（对应 `01-raw/`）或 `-c all`。

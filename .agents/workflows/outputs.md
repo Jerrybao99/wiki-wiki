@@ -6,8 +6,8 @@
   - 工作手册（Handbook）、操作 SOP；
   - 专题研究报告、决策备忘录；
   - Marp 演示文稿（幻灯片 Deck）；
-  - Obsidian Canvas 专题知识地图（`.canvas` JSON，借助已安装的全局 Obsidian `json-canvas` 技能生成）。
-- 日常问答与知识库探索一律走 `.agents/workflows/query.md`，不进入 `03-outputs/`。
+  - Obsidian Canvas 专题知识地图（`.canvas` JSON，先检查 `json-canvas` 技能是否可用，缺少时向用户说明）。
+- 库内问答与知识库探索走 `.agents/workflows/query.md`，不进入 `03-outputs/`。
 
 ---
 
