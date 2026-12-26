@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="310" viewBox="0 0 1200 310"
+     role="img" aria-labelledby="pipe-title pipe-desc">
+  <title id="pipe-title">四个文件夹的流转与人机分工</title>
+  <desc id="pipe-desc">资料从临时收件箱 00-inbox 归档到只读 01-raw，由 AI 编织为互联 02-wiki，再按需交付到 03-outputs。人类负责选源、核验与提问，AI 负责归档、互链与校验。</desc>
+
+  <!-- Warm archival paper canvas -->
+  <rect width="1200" height="310" rx="8" fill="#f6f4ee"/>
+  <rect x="1" y="1" width="1198" height="308" rx="7" fill="none" stroke="#dfd9cc" stroke-width="2"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <!-- Stage 1: 00-inbox/ -->
+    <g transform="translate(48 40)">
+      <rect x="4" y="4" width="240" height="154" rx="4" fill="#e5e1d7"/>
+      <rect x="0" y="0" width="240" height="154" rx="4" fill="#ffffff" stroke="#c8c2b4" stroke-width="2"/>
+      <path d="M 1 4 Q 1 1 4 1 L 236 1 Q 239 1 239 4 L 239 8 L 1 8 Z" fill="#78716c"/>
+      <text x="20" y="46" fill="#52525b" font-size="24" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace">00-inbox/</text>
+      <text x="20" y="94" fill="#1f2328" font-size="30" font-weight="800">随手收集</text>
+      <text x="20" y="132" fill="#64748b" font-size="21" font-weight="500">剪藏 · PDF</text>
+    </g>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="298" y1="117" x2="322" y2="117" stroke="#78716c" stroke-width="2.5"/>
+    <polygon points="318,109 332,117 318,125" fill="#78716c"/>
+
+    <!-- Stage 2: 01-raw/ -->
+    <g transform="translate(336 40)">
+      <rect x="4" y="4" width="240" height="154" rx="4" fill="#dbeafe"/>
+      <rect x="0" y="0" width="240" height="154" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+      <path d="M 1 4 Q 1 1 4 1 L 236 1 Q 239 1 239 4 L 239 8 L 1 8 Z" fill="#2563eb"/>
+      <text x="20" y="46" fill="#2563eb" font-size="24" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace">01-raw/</text>
+      <text x="20" y="94" fill="#1f2328" font-size="30" font-weight="800">只读归档</text>
+      <text x="20" y="132" fill="#1d4ed8" font-size="21" font-weight="600">原稿 SHA256 检测</text>
+    </g>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="586" y1="117" x2="610" y2="117" stroke="#5b5bd6" stroke-width="2.5"/>
+    <polygon points="606,109 620,117 606,125" fill="#5b5bd6"/>
+
+    <!-- Stage 3: 02-wiki/ -->
+    <g transform="translate(624 40)">
+      <rect x="4" y="4" width="240" height="154" rx="4" fill="#c7d2fe"/>
+      <rect x="0" y="0" width="240" height="154" rx="4" fill="#ffffff" stroke="#5b5bd6" stroke-width="2.5"/>
+      <path d="M 1 4 Q 1 1 4 1 L 236 1 Q 239 1 239 4 L 239 8 L 1 8 Z" fill="#5b5bd6"/>
+      <text x="20" y="46" fill="#4f46e5" font-size="24" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace">02-wiki/</text>
+      <!-- 5 pixel dots -->
+      <rect x="152" y="34" width="8" height="8" fill="#2563eb"/>
+      <rect x="166" y="34" width="8" height="8" fill="#0f9d76"/>
+      <rect x="180" y="34" width="8" height="8" fill="#5b5bd6"/>
+      <rect x="194" y="34" width="8" height="8" fill="#d97706"/>
+      <rect x="208" y="34" width="8" height="8" fill="#d96b38"/>
+      <text x="20" y="94" fill="#1f2328" font-size="30" font-weight="800">AI 编织</text>
+      <text x="20" y="132" fill="#4f46e5" font-size="21" font-weight="600">互链 · 待核验</text>
+    </g>
+
+    <!-- Dashed Arrow 3 -> 4 (on-demand outputs) -->
+    <line x1="874" y1="117" x2="898" y2="117" stroke="#0f9d76" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <polygon points="894,109 908,117 894,125" fill="#0f9d76"/>
+
+    <!-- Stage 4: 03-outputs/ -->
+    <g transform="translate(912 40)">
+      <rect x="4" y="4" width="240" height="154" rx="4" fill="#a7f3d0"/>
+      <rect x="0" y="0" width="240" height="154" rx="4" fill="#ffffff" stroke="#0f9d76" stroke-width="2"/>
+      <path d="M 1 4 Q 1 1 4 1 L 236 1 Q 239 1 239 4 L 239 8 L 1 8 Z" fill="#0f9d76"/>
+      <text x="20" y="46" fill="#0f9d76" font-size="24" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace">03-outputs/</text>
+      <text x="20" y="94" fill="#1f2328" font-size="30" font-weight="800">按需交付</text>
+      <text x="20" y="132" fill="#047857" font-size="21" font-weight="600">报告 · 白板</text>
+    </g>
+
+    <!-- Bottom Human vs AI Strip -->
+    <g transform="translate(48 224)">
+      <!-- Human -->
+      <rect x="0" y="0" width="536" height="52" rx="4" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
+      <rect x="14" y="10" width="52" height="32" rx="2" fill="#0f9d76"/>
+      <text x="40" y="34" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800">你</text>
+      <text x="86" y="35" fill="#1f2328" font-size="24" font-weight="700">选源  ·  核验  ·  提问</text>
+
+      <!-- AI -->
+      <rect x="568" y="0" width="536" height="52" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="2"/>
+      <rect x="582" y="10" width="52" height="32" rx="2" fill="#5b5bd6"/>
+      <text x="608" y="34" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">AI</text>
+      <text x="654" y="35" fill="#1f2328" font-size="24" font-weight="700">归档  ·  互链  ·  校验</text>
+    </g>
+  </g>
+</svg>

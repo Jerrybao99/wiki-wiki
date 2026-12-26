@@ -1,0 +1,53 @@
+# Third-Party Notices
+
+This repository is licensed under the [MIT License](LICENSE), except where noted below.
+
+## Adapted Open-Source Code
+
+### Astro-Han/karpathy-llm-wiki
+
+- **Source**: <https://github.com/Astro-Han/karpathy-llm-wiki>
+- **License**: MIT License
+- **Usage in this repository**: `scripts/check_evidence.py` adapts the candidate-extraction regular expressions and three-sweep mechanical evidence-checking design from `scripts/check_evidence.py` in `Astro-Han/karpathy-llm-wiki`, extended here for YAML `sources:` frontmatter, Chinese quotation marks, and PDF manual-review routing.
+
+```text
+MIT License
+
+Copyright (c) 2026 Yuhan Lei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Conceptual References
+
+The following public projects inspired high-level workflow and architectural ideas documented in `user-guide.md` and `user-guide.en.md`. No source files or template text from these projects are included in the current framework distribution:
+
+- Andrej Karpathy, *LLM Wiki* gist (<https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f>)
+- `josephmqiu/karpathy-llm-wiki-template` (<https://github.com/josephmqiu/karpathy-llm-wiki-template>)
+- `shannhk/llm-wikid` (<https://github.com/shannhk/llm-wikid>)
+
+## AI-Assisted Visual Assets
+
+- The voxel illustration subject in `.github/assets/source/hero-subject.png` was generated with an AI image generation tool and composited with project-authored SVG layouts (`.github/assets/source/hero-layout.svg`, `.github/assets/source/hero-layout-en.svg`) to produce `.github/assets/hero.png` and `.github/assets/hero-en.png` (see `.github/assets/source/hero-prompt.txt`).
+- This repository's [MIT License](LICENSE) applies to these visual assets only to the extent of rights held by the maintainer under applicable law and underlying service terms.
+
+## Third-Party Trademarks and Ecosystem Tools
+
+- Third-party product names, service names, and remotely rendered badge graphics (such as Shields.io badges) referenced in documentation remain the property of their respective owners, are **excluded from this repository's MIT License**, and are mentioned solely for identification and compatibility context without implying official affiliation or endorsement.
+- Optional third-party applications, plugins, and packages referenced in the documentation (such as Obsidian, Obsidian Web Clipper, Galaxy View, Material Icon Theme, and `@tobilu/qmd` installed locally on demand into `.qmd/`) are not bundled in this repository and remain subject to their respective licenses and terms.

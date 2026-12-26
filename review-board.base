@@ -1,0 +1,81 @@
+filters:
+  and:
+    - file.inFolder("02-wiki")
+    - file.ext == "md"
+    - file.basename != "index"
+    - file.basename != "log"
+properties:
+  file.name:
+    displayName: 页面
+  note.type:
+    displayName: 类型
+  note.status:
+    displayName: 状态
+  note.reviewed:
+    displayName: 已核验
+  note.summary:
+    displayName: 摘要
+  note.tags:
+    displayName: 标签
+  note.created:
+    displayName: 创建日期
+  note.updated:
+    displayName: 更新日期
+views:
+  - type: table
+    name: 未核验
+    filters:
+      and:
+        - reviewed == false
+    order:
+      - file.name
+      - type
+      - status
+      - reviewed
+      - updated
+      - summary
+    sort:
+      - property: reviewed
+        direction: DESC
+      - property: file.name
+        direction: DESC
+    columnSize:
+      note.type: 76
+      note.status: 79
+  - type: table
+    name: 含矛盾
+    filters:
+      or:
+        - file.hasTag("矛盾")
+        - status == "superseded"
+    order:
+      - file.name
+      - type
+      - status
+      - tags
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 草稿/桩页
+    filters:
+      or:
+        - status == "stub"
+        - status == "draft"
+    order:
+      - file.name
+      - type
+      - status
+      - reviewed
+      - created
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: ASC
+      - property: file.name
+        direction: ASC

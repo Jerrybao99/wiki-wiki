@@ -1,0 +1,386 @@
+<p align="right">
+  <a href="user-guide.md">简体中文</a> · <strong>English</strong>
+</p>
+
+# wiki-wiki User Guide
+
+> [README.en.md](README.en.md) gets your vault running in five minutes; this guide is your day-to-day reference for workflows, review, troubleshooting, and optional add-ons (agent rules live in [AGENTS.md](AGENTS.md) and `.agents/`).
+>
+> Commands below use `python3` (substitute `python` or `py -3` on Windows). Core scripts are CI-tested on macOS and Windows; Linux should work directly.
+
+[Folders and Guardrails](#folders-and-guardrails) · [Daily Workflow](#daily-workflow) · [Reviewing AI-Written Pages](#reviewing-ai-written-pages) · [Prompt Cheat Sheet](#prompt-cheat-sheet) · [Local Verification and Troubleshooting](#local-verification-and-troubleshooting) · [App Configuration](#app-configuration) · [Optional Enhancements](#optional-enhancements) · [Appendix](#appendix)
+
+> [!NOTE]
+> - **Language & runtime contract**: Default `.agents/` workflows, `review-board.base`, and checked `index.md` headings currently use Chinese literals (see [Required Runtime Literals](#required-runtime-literals)).
+> - **Ignore & data boundaries**: `.gitignore` excludes personal content in the four knowledge folders, the three local tracking files (`.manifest.json`, `index.md`, `log.md`), plus `.obsidian/`, `.trash/`, and `.qmd/` (does not affect already-tracked files or history—check `git status` before pushing). Cloud AI, the Web Clipper interpreter, and cloud sync send processed content to their providers.
+> - **Multi-device sync**: Obsidian Sync skips dotfiles like `01-raw/.manifest.json` by default—back up or sync it separately across machines, and build `.qmd/` independently on each device.
+
+## Folders and Guardrails
+
+### Folder Roles and Five Wiki Page Types
+
+`01-raw/` stays flat (`YYYY-MM-DD-slug.md/.pdf`) with no topic subfolders. You never waste time deciding where an article belongs, and moving topics around later never breaks source paths or manifest hashes.
+
+Organization happens inside `02-wiki/`, split into five page types backed by tags, `index.md`, `log.md`, and per-page `summary` fields:
+
+| Folder | `type` | Purpose |
+| :-- | :-- | :-- |
+| `02-wiki/01-overview/` | `overview` | Topic map and high-level synthesis (MOC) |
+| `02-wiki/02-concepts/` | `concept` | Atomic concept, framework, or technical mechanism |
+| `02-wiki/03-entities/` | `entity` | Profile for a person, organization, tool, project, or book |
+| `02-wiki/04-comparisons/` | `comparison` | Side-by-side comparison of competing approaches or viewpoints |
+| `02-wiki/05-sources/` | `source` | Structured summary and citation card for a single raw source |
+
+### Four Safeguards for Content Reliability
+
+To keep original sources intact and every synthesized claim traceable, the repository builds in four safeguards:
+
+- **Read-only raw convention with SHA256 detection**: Top-level `01-raw/*.md` and `01-raw/*.pdf` files are hashed into `.manifest.json` at archival time. Running `verify_wiki.py` recomputes SHA256 to detect unexpected edits (this is verification-time detection, not an OS-level write lock; image attachments under `01-raw/assets/images/` are archived separately without per-file hashing).
+- **Human review gate**: Any `02-wiki/` page created or updated by AI must have `reviewed: false`. Only you flip it to `true` after reviewing it in [review-board.base](review-board.base).
+- **Contradictions preserved, never silently overwritten**: Conflicting claims are placed side by side inside `> [!contradiction]` callouts and tagged with `"矛盾"`. Superseded conclusions stay in place under `> **Status: Outdated (YYYY-MM-DD)**` or `> **Status: Disputed**`.
+- **Zero-dependency Python checks**: Three standard-library scripts guard structure (`verify_wiki.py`), factual candidates (`check_evidence.py`), and mechanical Markdown style (`check_style.py`). Ingest runs structure and evidence checks; lint runs all three (see [Local Verification and Troubleshooting](#local-verification-and-troubleshooting)).
+
+### Required Runtime Literals
+
+Even if you prompt your AI agent in English and write English wiki bodies, `scripts/verify_wiki.py`, `review-board.base`, and the default workflows currently rely on the following exact literals (the first four rows are checked by `verify_wiki.py` / `review-board.base`; operation names are workflow conventions):
+
+| Mechanism | Literal(s) | Scope |
+| :-- | :-- | :-- |
+| `02-wiki/index.md` H2 headings (exact order) | `## 综述`, `## 概念`, `## 实体`, `## 比较`, `## 来源` | Checked strictly by `verify_wiki.py` |
+| Contradiction tag & callout (paired) | `矛盾` + `> [!contradiction]` | Checked strictly by `verify_wiki.py` & `review-board.base` |
+| Raw source entry in `log.md` | `- Raw:` | Reconciled by `verify_wiki.py` for `ingested` entries |
+| No-material marker in `log.md` | `no material:` | Reconciled by `verify_wiki.py` for `no_material` entries |
+| `02-wiki/log.md` operation types | `ingest`, `query`, `lint`, `migrate`, `output` | Workflow convention (date ordering is checked by `verify_wiki.py`) |
+
+## Daily Workflow
+
+After cloning and running `python3 scripts/verify_wiki.py --init`, daily work cycles through five steps: **Capture → Ingest → Review → Query & Outputs → Lint**.
+
+### 1. Capture into `00-inbox/`
+
+Keep capture friction low: save web pages via **Obsidian Web Clipper** into `00-inbox/`, drop PDFs straight in, or paste a URL to an agent with the `defuddle` skill installed. After clipping a web page, run the Obsidian attachment-download shortcut to save remote images locally into `01-raw/assets/images/` (`Cmd+Shift+D` / `Ctrl+Shift+D` recommended).
+
+- **Clean noise, keep original wording**: `00-inbox/` is the only stage where trimming a source is allowed. You can strip navbars, ads, and footers or add missing source URLs/dates, but **do not alter factual claims, numbers, dates, or quotes**—once archived in `01-raw/` and hashed, `check_evidence.py` checks your wiki against the verbatim text. If you want bilingual translations for foreign-language articles, add `> [!translation]` blocks before archival.
+- **Add context around short excerpts**: Before ingesting a standalone quote or snippet, add 2–3 sentences explaining the context and why you saved it—without altering the quoted sentence itself.
+- **Let rough ideas ripen**: Keep short thoughts in `00-inbox/` until they form a complete argument, cover a periodic journal batch, or revise an existing wiki page. If you only want to challenge an existing claim, ask the agent directly in a query session.
+- **Read structured courses in order first**: For textbooks, step-by-step tutorials, or long video courses, learning linearly from the author is usually faster. Use the atomic wiki afterward for review, synthesis, and cross-referencing.
+
+### 2. Guided Ingest
+
+Ask your AI agent in plain language to ingest a file from `00-inbox/`.
+
+It hashes the file to check for duplicates and runs a pre-flight check for undownloaded remote images, missing translations, or web-clipper clutter. Once cleared, it moves the file into `01-raw/`, reads the full text (plus any referenced images), and sends you a short list of key takeaways and proposed `02-wiki/` pages. **Only after you confirm or adjust the scope** does it write pages, update `index.md` and `log.md`, run `verify_wiki.py` (must be 0 FAIL) and `check_evidence.py`, and run `wiki_qmd.py sync` if QMD is installed.
+
+- **Obsidian CLI vs. shell move**: When Obsidian is running with CLI enabled (**Settings → Command line interface**), the agent uses `obsidian move/rename` so Obsidian updates links automatically. If Obsidian is open without CLI enabled, the agent pauses and asks you to enable CLI, move the file inside Obsidian, or close Obsidian before falling back to shell move commands.
+- **Skip word-for-word reading on routine clips**: For news, essays, and reference clips, spending 30 seconds reviewing the agent's takeaways and page plan is usually enough.
+- **Let tags grow organically**: Reuse existing vault tags where possible, keep 2–4 topic tags per page, and avoid type/status words or capture labels like `clippings`. Consolidate fragmented tags during periodic lint runs.
+
+### 3. Review Board
+
+Every `02-wiki/` page created or edited by AI starts with `reviewed: false`. Periodically open [review-board.base](review-board.base), read through unreviewed pages, and check the **已核验 (Reviewed)** box (or set `reviewed: true` in frontmatter) once verified.
+
+- **Do not outsource comprehension**: Let AI handle filing and linking, not your own understanding. Reviewing the board regularly reinforces what you read and surfaces prompt/style issues early so you can adjust `.agents/`.
+
+### 4. Query & On-Demand Outputs
+
+Ask the agent to synthesize a topic, trace a timeline, or compare two mechanisms across your vault. It scans `index.md`, searches text and links, adds QMD semantic recall if installed, separates vault-backed facts from outside model knowledge, appends an entry to `02-wiki/log.md`, and runs `verify_wiki.py`.
+
+- **Explore with Obsidian Local Graph**: Open a core concept's local graph and increase link depth to review connected ideas visually.
+- **Skim `02-wiki/log.md` periodically**: The bottom entries give you a quick chronological recap of recent topics and new pages.
+- **Apply the "3-month test" before writing back**: Ask yourself whether you will want to revisit or cite this answer three months from now. One-off Q&A stays in chat and `log.md`; durable comparisons or syntheses can be saved into `04-comparisons/` or `01-overview/` with your approval, and later locked as `status: archived` snapshots (AI sets `reviewed: false` when archiving so you confirm it on the board).
+- **Feed back only net-new insights from `03-outputs/`**: When a topic matures, ask the agent to draft a report, handbook, SOP, Marp deck, or Canvas map in `03-outputs/`. If polishing that deliverable surfaces new first-hand evidence or overturns an old claim, extract **only that new delta** into `00-inbox/` for normal ingest—do not feed entire generated deliverables back into `01-raw/`.
+
+### 5. Periodic Health Check (Lint)
+
+Every ~5 ingests, the agent reminds you that a lint run may be useful, but never starts one automatically. When you ask for a lint check, it runs all three verification scripts and sorts findings into three permission tiers:
+
+- **Tier A (auto-fixable)**: Missing or extra `index.md` rows, minor frontmatter formatting fixes, `log.md` date ordering, and mechanical style issues on `reviewed: false` pages (never touches existing SHA256 hashes in `01-raw/.manifest.json`).
+- **Tier B (report only)**: Suspect numbers, dates, and quotes from `check_evidence.py`, plus PDF manual-review items.
+- **Tier C (approval required)**: Cross-page contradictions, knowledge gaps, fragmented tag merges, and style edits on already-reviewed pages.
+
+## Reviewing AI-Written Pages
+
+### 3-Point Review Checklist
+
+Scripts catch broken links and schema errors, while human judgment checks substance:
+
+1. **Solid sourcing**: Can key claims, figures, and dates be traced via `sources` back to `01-raw/`?
+2. **Clear certainty**: Are cross-source inferences (`[inferred]`) and conflicts (`[disputed]` / `> [!contradiction]`) kept distinct from direct facts (`[extracted]`)?
+3. **Meaningful links**: Do inline and related links explain *why* two pages connect? If a page ends with a bare link dump, ask the agent to add brief link rationales or prune weak links.
+
+### Review Board Views
+
+Open [review-board.base](review-board.base) to switch between three views (labeled in Chinese by default):
+
+- **未核验 (Unreviewed)**: Lists all pages where `reviewed == false`. Checking the box removes the page from this view.
+- **含矛盾 (Contradictions / Superseded)**: Shows pages tagged with `"矛盾"` or marked `status == "superseded"`.
+- **草稿/桩页 (Drafts / Stubs)**: Filters pages with `status` set to `stub` or `draft` for follow-up expansion.
+
+> [!TIP]
+> Orphan-page detection is not shown in the Bases view; check the terminal output of `python3 scripts/verify_wiki.py`.
+
+### Inline Provenance & Status Markers
+
+**Sentence-level provenance tags**
+
+| Tag | Meaning | What to check |
+| :-- | :-- | :-- |
+| `[extracted]` | Direct fact, number, or claim from `01-raw/` | Spot-check against `sources` |
+| `[inferred]` | Synthesis or inference across sources | Verify logic and avoid over-extrapolation |
+| `[ambiguous]` | Unclear or incomplete in the source | Track as a follow-up research gap |
+| `[disputed]` | Conflicting claims across sources | Weigh both sides yourself; AI does not adjudicate |
+
+**Section coverage & status callouts**
+
+- `[coverage: high]` / `[coverage: medium]` / `[coverage: low]`: Placed on H2 headings to show how well current sources cover that section.
+- `> [!contradiction]`: Displays conflicting claims side by side; always paired with `"矛盾"` in `tags`.
+- `> **Status: Outdated (YYYY-MM-DD)**` / `> **Status: Disputed**`: Marks superseded or contested conclusions in place without erasing history.
+
+## Prompt Cheat Sheet
+
+No client-specific slash commands are required. Ask naturally, and any agent that reads [AGENTS.md](AGENTS.md) will route to the right workflow.
+
+> [!TIP]
+> Automatic `AGENTS.md` loading varies across agent clients and versions (for example, Claude Code behavior depends on version, configuration, and whether a `CLAUDE.md` file is present). Confirm on first run that your agent read `AGENTS.md`. If you create a local `CLAUDE.md` shim pointing to `AGENTS.md`, add `CLAUDE.md` to `.git/info/exclude` so it stays local and untracked.
+
+| Task | Example Prompt | What the Agent Does & Guardrails |
+| :-- | :-- | :-- |
+| **Single / Batch Ingest** | "Ingest the article I just put in `00-inbox/`." or "Scan `00-inbox/` and list what is worth ingesting." | Pre-checks and archives raw sources, presents takeaways and a page plan, waits for your confirmation before writing `02-wiki/`, and runs `verify_wiki.py` + `check_evidence.py`. Low-value items can stop cleanly via `no material`. |
+| **Query, Write-Back & Archive** | "Compare approach A and B using my wiki." / "Save that comparison as a wiki page." / "Archive `[[综述_xxx]]` as a snapshot." | Triggers on vault questions (not casual chat), logs to `log.md`, and runs `verify_wiki.py`. Saving a new page or setting `status: archived` always requires your approval. |
+| **Health Check (Lint)** | "Run a full lint check on my wiki." | **Manual only** (never auto-runs; suggested every ~5 ingests). Runs all three scripts, auto-fixes Tier A issues, reports Tier B suspects, and asks before touching Tier C items. |
+| **Rename / Merge / Split** | "Rename `[[概念_旧名]]` to `[[概念_新名]]`." or "Propose how to merge these two duplicate pages." | Isolated from ingest/lint, requires approval, checks whether `01-raw/` links to the page first, prefers Obsidian CLI for link updates, and resets `reviewed: false` on all AI-edited pages. |
+| **Deliverables** | "Draft a practical handbook on topic X in `03-outputs/` based on `02-wiki/`." | Only writes to `03-outputs/` when explicitly requested, using dated snapshot filenames by default. |
+
+## Local Verification and Troubleshooting
+
+All three verification scripts use Python 3.10+ standard library only and accept `--root <path>`:
+
+```bash
+# First-time setup: initialize missing local tracking files (without overwriting) and validate
+python3 scripts/verify_wiki.py --init
+
+# Structural authority: validates skeleton, frontmatter, links/embeds, SHA256 on top-level
+# raw files, unique filenames, aliases, index/log sync (exit code 1 on FAIL; must be 0 FAIL)
+python3 scripts/verify_wiki.py
+
+# Threshold-based candidate check: checks candidate numbers (4+ digits, decimals, commas, or
+# K/M/B/% suffixes), ISO dates, and direct quotes meeting length thresholds against 01-raw/
+# Report-only (skips overview/archived pages when sources is empty; accepts specific paths)
+python3 scripts/check_evidence.py
+
+# Mechanical style check against .agents/style.md (report-only; supports --include-outputs)
+python3 scripts/check_style.py
+```
+
+> [!IMPORTANT]
+> - `check_evidence.py` and `check_style.py` **always exit with code `0`**. Read the printed summary to see whether items need attention.
+> - `check_evidence.py` is a **threshold-based candidate screener** (short plain integers and very short quotes are intentionally skipped) to help catch fabricated figures and misquotes—not a full factual proof. Structural validity and required `sources` rules are enforced by `verify_wiki.py`.
+
+**Common Issues**
+
+- **`verify_wiki.py` reports a `01-raw/` SHA256 mismatch**: An archived original was edited (for example, accidentally modified in Obsidian). Undo that edit to restore the original file; if the original itself contains an error, document the correction inside `02-wiki/` rather than editing `01-raw/`.
+- **`verify_wiki.py` reports an unregistered file in `01-raw/`**: A file was dropped directly into `01-raw/`. Move it back to `00-inbox/` and run a normal ingest.
+- **`python` opens Microsoft Store or is not found on Windows**: Use `py -3 scripts/verify_wiki.py`, or disable the `python.exe` / `python3.exe` app execution aliases in Windows Settings.
+- **`verify_wiki.py --init` did not rebuild old manifest entries on a new machine**: `--init` only creates empty tracking files when missing; it never scans existing `01-raw/` files to rebuild `.manifest.json`. Copy `01-raw/.manifest.json` along with your vault when migrating machines.
+
+## App Configuration
+
+### Required Obsidian Settings
+
+These three settings match `README.en.md`:
+
+1. **Attachment folder**: **Settings → Files and links → Default location for new attachments** → `01-raw/assets/images`.
+2. **Automatic link updates**: **Settings → Files and links** → enable **Automatically update internal links**.
+3. **Core plugins**: **Settings → Core plugins** → enable **Bases** and **Properties view**. Page skeletons live in `.agents/templates.md`, so you can disable the core **Templates** plugin if unused.
+
+### Recommended Obsidian Settings
+
+1. **Enable Obsidian CLI**: **Settings → Command line interface** → enable and register the CLI so agents can use `obsidian move/rename` while Obsidian is open.
+2. **Hotkey for downloading remote images**: **Settings → Hotkeys** → search **Download attachments for current file** (`editor:download-attachments`) and bind it to `Cmd+Shift+D` / `Ctrl+Shift+D`.
+3. **Obsidian Sync boundaries (if used)**: Dotfolders and dotfiles are excluded by default; add `scripts/` under **Settings → Sync → Excluded folders**. Remember that **`01-raw/.manifest.json` is not synced by Obsidian Sync**—sync or back it up separately across devices.
+
+### Web Clipper Setup
+
+- **Save location**: `00-inbox/` (ignored by `.gitignore` by default).
+- **Keep default properties and skip manual topic tags**: Leave Web Clipper's frontmatter intact, keep `tags` empty or `clippings`, and let the AI assign consistent topic tags during ingest.
+- **URL capture without switching browsers**: Send a URL directly to your agent and ask it to fetch clean Markdown into `00-inbox/` via `defuddle` (requires installing the global Obsidian plugin skills in your agent client; not bundled in this repo).
+
+<details>
+<summary>Expand: Video Subtitle Extraction Template Reference (Bilibili / YouTube)</summary>
+
+A minimal Web Clipper reference configuration (no API keys included):
+
+- **Shared settings**: Create a new note named `{{title}}` in `00-inbox`, vault set to last used (confirm `wiki-wiki` is active), with two properties: `source: {{url}}` and `created: {{date}}`.
+- **General clip template**: No trigger; note body `{{content}}`.
+- **Video transcript template**: Triggers `https://www.bilibili.com/video/` and `https://www.youtube.com/`; body uses the interpreter prompt below.
+- **Interpreter settings**: Enable Interpreter and auto-run with a long-context lightweight model (default `{{fullHtml}}` context). **Privacy note: auto-run sends page context to your selected model provider—toggle it based on your privacy needs.**
+
+Example interpreter prompt (for Chinese punctuation/paragraphs; adapt the target language as needed):
+
+```text
+{{"Extract the video transcript from this page, add accurate punctuation, and split into clear paragraphs by topic. Preserve the exact meaning and all details—do not summarize or omit anything. Output only the cleaned transcript."}}
+```
+
+</details>
+
+<details>
+<summary>Expand: Hide scripts/ in Obsidian (No Plugins)</summary>
+
+Dotfolders like `.agents/` and `.qmd/` are already hidden in Obsidian. To hide `scripts/` as well (`.obsidian/` is ignored by `.gitignore`):
+
+1. **Exclude from search and graph**: Add `scripts/` under **Settings → Files and links → Excluded files**.
+2. **Hide from the left file explorer**: Create `.obsidian/snippets/hide-scripts.css` with the snippet below and enable it under **Settings → Appearance → CSS snippets**.
+
+```css
+.tree-item:has(> .nav-folder-title[data-path="scripts"]),
+.nav-folder:has(> .nav-folder-title[data-path="scripts"]) {
+  display: none !important;
+}
+```
+
+</details>
+
+## Optional Enhancements
+
+### Galaxy View (3D Graph)
+
+For a lightweight 3D vault overview, install the community plugin **Galaxy View** (ID: `galaxy-view`, repo: [Longwind1984/galaxy-view](https://github.com/Longwind1984/galaxy-view)) from **Settings → Community plugins**, or via Obsidian CLI: `obsidian plugin:install id=galaxy-view enable`.
+
+You can bind `Cmd+G` / `Ctrl+G` to `galaxy-view:open` while keeping the built-in Local Graph (`graph:open-local`) for topic review. Filter out `00-inbox`, `01-raw`, `03-outputs`, and root files to focus on `02-wiki/`.
+
+Reference color groups (compatible with `.obsidian/graph.json` `colorGroups`):
+
+| Rule / Page Type | Query | Color |
+| :-- | :-- | :-- |
+| Contradictions / Disputes | `tag:#矛盾` | Red `#ef4444` |
+| `overview` | `path:"02-wiki/01-overview/"` | Pink `#ec4899` |
+| `concept` | `path:"02-wiki/02-concepts/"` | Purple `#8b5cf6` |
+| `entity` | `path:"02-wiki/03-entities/"` | Green `#10b981` |
+| `comparison` | `path:"02-wiki/04-comparisons/"` | Amber `#f59e0b` |
+| `source` | `path:"02-wiki/05-sources/"` | Blue `#3b82f6` |
+
+### Built-In Canvas Boards
+
+No third-party plugin is needed. Ask your agent to generate a `.canvas` topic map in `03-outputs/` when needed (automatic generation requires the global `json-canvas` skill in your agent client; not bundled in this repo).
+
+### QMD Local Semantic Search
+
+Once your wiki grows large enough that `index.md` and keyword search miss paraphrased concepts, you can optionally enable project-isolated `@tobilu/qmd@2.9.0` for **offline multilingual semantic search**. Leaving it uninstalled has zero impact—workflows automatically log `[qmd:skip]` and continue.
+
+- **Environment & platform scope**: Requires **Node.js ≥ 22** (Node 22 / 24 LTS recommended) and `npm`. All dependencies, SQLite indices, config, and GGUF models stay isolated inside `.qmd/`. Vector search supports macOS (x64 / arm64) and Windows **x64** (upstream `sqlite-vec@0.1.9` does not ship Windows ARM64 prebuilts); the repo must live on a local disk (no UNC network paths). CI currently validates QMD setup, indexing, and BM25 search on macOS and Windows without downloading GGUF models, so full local vector inference depends on your local machine.
+- **Downloads & BM25-only boundary**: `setup` downloads three GGUF models from Hugging Face (~**3 GB** total including dependencies). To try sub-second BM25 keyword search without downloading models, run `python3 scripts/wiki_qmd.py setup --skip-pull --skip-embed`—note that this is a **per-command setup flag**, not a persistent no-model mode, so subsequent BM25-only syncs should run `python3 scripts/wiki_qmd.py sync --no-embed`. On CPU-only machines, `vsearch` cold start takes roughly **50–60 seconds** while loading models.
+- **Default search scope**: No background daemon required. Searches the `wiki` collection by default (`index.md` and `log.md` excluded). Pass `-c raw` to search archived top-level `01-raw/*.md` files only (PDFs are not indexed), or `-c all` for both.
+
+```bash
+# 1. Install isolated QMD and build vector index
+python3 scripts/wiki_qmd.py setup
+
+# 2. Check readiness, document count, and pending embeddings (supports --json)
+python3 scripts/wiki_qmd.py status
+
+# 3. Incrementally sync index & vectors (skips cleanly if uninstalled; pass --no-embed for BM25-only)
+python3 scripts/wiki_qmd.py sync
+
+# 4. Semantic vector search (defaults to wiki; add -c raw or -c all as needed)
+python3 scripts/wiki_qmd.py vsearch "how a persistent wiki compounds insights"
+
+# 5. Hybrid rerank query (on demand) and fast BM25 keyword search
+python3 scripts/wiki_qmd.py query "difference between persistent wiki and query-time retrieval"
+python3 scripts/wiki_qmd.py search "LLM Wiki"
+```
+
+<details>
+<summary>Expand: Uninstall Local QMD (frees ~3 GB without touching 01-raw/ or 02-wiki/)</summary>
+
+Removing `.qmd/` deletes only local QMD packages, models, indices, and config. Your raw files and wiki notes remain untouched; re-run `setup` anytime to restore it.
+
+macOS / Linux:
+
+```bash
+rm -rf .qmd
+```
+
+Windows PowerShell:
+
+```powershell
+Remove-Item -LiteralPath '.qmd' -Recurse -Force
+```
+
+</details>
+
+<details>
+<summary>Expand: QMD Sync Boundaries & Troubleshooting</summary>
+
+- **When to run `sync` manually**: Ingest, migrate, and query write-backs trigger `sync` automatically. After lint runs, archiving pages, or direct manual edits in Obsidian, `status` showing `ready` does not guarantee the index reflects your newest file edits—run `python3 scripts/wiki_qmd.py sync` (or `sync --no-embed` in BM25-only use).
+- **Missing vectors vs. missing models**: If no vectors exist yet (e.g., after `--skip-embed`), `vsearch` / `query` will fail the pre-check and ask you to run `setup` or `sync` (`--allow-download` does not bypass the missing-vector check). When vectors exist but a local `.gguf` model file is missing, re-run with `--allow-download`, or inspect `missing_vsearch_models` / `missing_query_models` via `python3 scripts/wiki_qmd.py status --json`.
+- **Native module build failures (macOS / Windows)**: If `better-sqlite3` lacks a prebuilt binary, install Xcode Command Line Tools (`xcode-select --install`) on macOS. On Windows x64, switch to Node 22 / 24 LTS first for prebuilt binaries, and install Visual Studio C++ Build Tools only if native compilation fails.
+
+</details>
+
+### IDE Folder Icons
+
+<details>
+<summary>Expand: VS Code / AI IDE Folder Icons (Material Icon Theme)</summary>
+
+Install **Material Icon Theme** (`PKief.material-icon-theme`) and add the following to `.vscode/settings.json` (already ignored by `.gitignore`):
+
+```json
+{
+  "workbench.iconTheme": "material-icon-theme",
+  "material-icon-theme.folders.associations": {
+    "00-inbox": "download",
+    "01-raw": "archive",
+    "02-wiki": "docs",
+    "03-outputs": "export",
+    "01-overview": "home",
+    "02-concepts": "review",
+    "03-entities": "class",
+    "04-comparisons": "delta",
+    "05-sources": "resource",
+    ".qmd": "database"
+  }
+}
+```
+
+</details>
+
+## Appendix
+
+### Where to Customize Agent Rules
+
+AI agents must never edit framework rules or scripts during routine wiki maintenance. To customize behavior yourself, edit:
+
+- **Workflow steps & confirmation gates** → `.agents/workflows/` (`ingest.md`, `query.md`, `lint.md`, `migrate.md`, `outputs.md`)
+- **Five page skeletons** → `.agents/templates.md`
+- **Markdown style rules** → `.agents/style.md`
+- **Global routing & core guardrails** → [AGENTS.md](AGENTS.md)
+- **Schema enums & regexes** → `scripts/wiki_common.py` (single source of truth across scripts)
+
+### Migrating from a Legacy Vault
+
+<details>
+<summary>Expand: Safe Migration from a Legacy Vault (Unnumbered Folders or Early Tracked Clones)</summary>
+
+If you have an older unnumbered-folder vault (`inbox / raw / wiki / outputs`) or an early numbered clone where personal knowledge files were once tracked by Git, **do not run `git pull` directly inside the old vault**—pulling skeleton-isolation commits can delete previously tracked files from your working tree. Follow these five steps and keep your old vault until verification passes:
+
+1. **Back up the entire old vault**: Copy the full folder to a safe backup location, including hidden tracking files (`raw/.manifest.json` / `01-raw/.manifest.json`), image attachments, and untracked notes.
+2. **Clone the current framework into a fresh folder**: Run `python3 scripts/verify_wiki.py --init` to confirm the clean skeleton passes.
+3. **Copy content and convert tracking files (preserving originals, SHA256 hashes, and log order)**:
+   - Old `inbox/` → `00-inbox/`; old `outputs/` → `03-outputs/`;
+   - Manifest-registered originals and `assets/images/` from old `raw/` → `01-raw/` (keep original file contents untouched; put unregistered files in `00-inbox/` to ingest normally);
+   - Pages from old `wiki/` → the matching `02-wiki/{01-overview,02-concepts,03-entities,04-comparisons,05-sources}/` subfolders, updating `sources:` prefixes in frontmatter from `raw/` to `01-raw/`;
+   - Migrate `01-raw/.manifest.json`: update `source_path` prefixes from `raw/` to `01-raw/` and update `pages_created` / `pages_updated` paths from `wiki/` to `02-wiki/{01-overview,02-concepts,03-entities,04-comparisons,05-sources}/` while preserving existing SHA256 hashes;
+   - Migrate `02-wiki/log.md`: keep chronological order and update `- Raw:` and `no material:` paths from `raw/` to `01-raw/`;
+   - Migrate `02-wiki/index.md`: reorder the five H2 sections and their entries to match the required order (`## 综述`, `## 概念`, `## 实体`, `## 比较`, `## 来源`).
+4. **Update app settings**: Point Obsidian's attachment folder to `01-raw/assets/images`, Web Clipper to `00-inbox`, and update any Graph / Galaxy View `path:` filters.
+5. **Verify and rebuild QMD**: Run `python3 scripts/verify_wiki.py` until `fail=0`; if using QMD, run `python3 scripts/wiki_qmd.py setup` in the new vault. Only remove the old backup after verifying everything.
+
+</details>
+
+### Design Origins and Reference Repositories
+
+Starting from Andrej Karpathy's [LLM Wiki gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f), this project draws on and adapts ideas from three community repositories:
+
+- **[josephmqiu/karpathy-llm-wiki-template](https://github.com/josephmqiu/karpathy-llm-wiki-template)**: Inspired the lean root entrypoint + workflow routing split, `01-raw/.manifest.json`, isolated `migrate` workflow, and MOC overviews. Replaced its large Bash validator, `kill-switch`/`autoresearch`, and tool-specific hooks with zero-dependency Python (`scripts/wiki_common.py` SSOT) and client-agnostic `AGENTS.md` + `.agents/`.
+- **[shannhk/llm-wikid](https://github.com/shannhk/llm-wikid)**: Inspired the human review gate (`reviewed: false`), per-type page templates, and centralized review board. Dropped Templater syntax and unofficial `file.frontmatter.*` expressions in favor of AI-facing `.agents/templates.md` and an official `obsidian-bases` `review-board.base`.
+- **[Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)**: Adapted the mechanical evidence checker `check_evidence.py` (original copyright and MIT License in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) along with locate-before-writing discipline, sentence provenance & section coverage tags, `Status: Outdated / Disputed` preservation, `no material` short-circuiting, and single-source closing rules. Extended `check_evidence.py` for YAML `sources:`, frontmatter/translation/wikilink stripping, Chinese quotation marks & length thresholds, and PDF manual-review routing.

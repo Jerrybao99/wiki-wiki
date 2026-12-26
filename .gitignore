@@ -1,0 +1,94 @@
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets/
+
+# Local app & IDE config
+.obsidian/
+.trash/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python / Node / caches / logs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+node_modules/
+*.log
+tmp/
+temp/
+
+# Knowledge content (keep directory skeletons via .gitkeep; do not push personal knowledge to public remote)
+00-inbox/*
+!00-inbox/.gitkeep
+
+01-raw/*
+!01-raw/.gitkeep
+!01-raw/assets/
+01-raw/assets/*
+!01-raw/assets/.gitkeep
+!01-raw/assets/images/
+01-raw/assets/images/*
+!01-raw/assets/images/.gitkeep
+
+02-wiki/*
+!02-wiki/01-overview/
+02-wiki/01-overview/*
+!02-wiki/01-overview/.gitkeep
+!02-wiki/02-concepts/
+02-wiki/02-concepts/*
+!02-wiki/02-concepts/.gitkeep
+!02-wiki/03-entities/
+02-wiki/03-entities/*
+!02-wiki/03-entities/.gitkeep
+!02-wiki/04-comparisons/
+02-wiki/04-comparisons/*
+!02-wiki/04-comparisons/.gitkeep
+!02-wiki/05-sources/
+02-wiki/05-sources/*
+!02-wiki/05-sources/.gitkeep
+
+03-outputs/*
+!03-outputs/.gitkeep
+
+# Project-isolated QMD local semantic search (deps, npm cache, config, SQLite, GGUF models)
+.qmd/
+
+# Legacy unnumbered paths (transition guard for existing clones; do not commit old untracked files)
+inbox/*
+!inbox/.gitkeep
+raw/*
+!raw/.gitkeep
+wiki/*
+!wiki/.gitkeep
+outputs/*
+!outputs/.gitkeep
+
+# Private notes & local scratch anywhere
+**/private/
+**/*.private.md
+**/*.local.md
+
+# Local AI / agent session caches
+.claude/settings.local.json
+.cursor/

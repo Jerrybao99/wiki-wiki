@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="390" viewBox="0 0 1200 390"
+     role="img" aria-labelledby="cmp-title cmp-desc">
+  <title id="cmp-title">查询时临时检索与 wiki-wiki 对比</title>
+  <desc id="cmp-desc">两种方式对比：仅在查询时检索的 RAG 工作流按次取片段、每次重新拼答；wiki-wiki 由 AI 在入库时持续整理为互联 Wiki，支持溯源问答回写与按需产出 Outputs 成品。</desc>
+
+  <!-- Warm archival paper canvas (self-contained for GitHub light & dark modes) -->
+  <rect width="1200" height="390" rx="8" fill="#f6f4ee"/>
+  <rect x="1" y="1" width="1198" height="388" rx="7" fill="none" stroke="#dfd9cc" stroke-width="2"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <!-- Top Row: Traditional RAG -->
+    <g id="row-rag">
+      <!-- Label badge -->
+      <rect x="48" y="56" width="156" height="48" rx="4" fill="#e8e4da" stroke="#cbc5b7" stroke-width="2"/>
+      <rect x="62" y="75" width="10" height="10" fill="#78716c"/>
+      <text x="136" y="89" text-anchor="middle" fill="#44403c" font-size="22" font-weight="700">查询式 RAG</text>
+
+      <!-- Raw node -->
+      <rect x="240" y="48" width="196" height="72" rx="4" fill="#e5e1d7"/>
+      <rect x="236" y="44" width="196" height="72" rx="4" fill="#ffffff" stroke="#c8c2b4" stroke-width="2"/>
+      <text x="334" y="90" text-anchor="middle" fill="#334155" font-size="28" font-weight="700">原始资料</text>
+
+      <!-- Dashed arrow -->
+      <text x="606" y="66" text-anchor="middle" fill="#64748b" font-size="22" font-weight="600">查询时临时检索</text>
+      <line x1="448" y1="84" x2="754" y2="84" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <polygon points="750,76 766,84 750,92" fill="#94a3b8"/>
+
+      <!-- Ephemeral output -->
+      <rect x="780" y="44" width="372" height="72" rx="4" fill="#faf9f5" stroke="#c8c2b4" stroke-width="2" stroke-dasharray="7 5"/>
+      <text x="966" y="90" text-anchor="middle" fill="#64748b" font-size="25" font-weight="700">按次拼答 · 较少沉淀</text>
+    </g>
+
+    <!-- Subtle Pixel Divider -->
+    <line x1="48" y1="154" x2="572" y2="154" stroke="#e2ddd1" stroke-width="2" stroke-dasharray="6 6"/>
+    <line x1="628" y1="154" x2="1152" y2="154" stroke="#e2ddd1" stroke-width="2" stroke-dasharray="6 6"/>
+    <rect x="596" y="142" width="8" height="12" fill="#5b5bd6"/>
+    <polygon points="588,154 612,154 600,166" fill="#5b5bd6"/>
+
+    <!-- Bottom Row: wiki-wiki -->
+    <g id="row-wiki">
+      <!-- Label badge with pixel offset -->
+      <rect x="52" y="252" width="156" height="48" rx="4" fill="#c7d2fe"/>
+      <rect x="48" y="248" width="156" height="48" rx="4" fill="#eef2ff" stroke="#5b5bd6" stroke-width="2"/>
+      <text x="126" y="280" text-anchor="middle" fill="#3730a3" font-size="24" font-weight="800" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace">wiki-wiki</text>
+
+      <!-- Step 1: Raw -->
+      <rect x="240" y="240" width="176" height="72" rx="4" fill="#dbeafe"/>
+      <rect x="236" y="236" width="176" height="72" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+      <text x="324" y="282" text-anchor="middle" fill="#1e293b" font-size="28" font-weight="700">原始资料</text>
+
+      <!-- Arrow: AI compile -->
+      <text x="472" y="258" text-anchor="middle" fill="#4f46e5" font-size="22" font-weight="700">AI 整理</text>
+      <line x1="422" y1="274" x2="512" y2="274" stroke="#5b5bd6" stroke-width="2.5"/>
+      <polygon points="508,266 524,274 508,282" fill="#5b5bd6"/>
+
+      <!-- Step 2: Interlinked Wiki Hub -->
+      <rect x="538" y="226" width="244" height="100" rx="4" fill="#c7d2fe"/>
+      <rect x="534" y="222" width="244" height="100" rx="4" fill="#eef2ff" stroke="#5b5bd6" stroke-width="2.5"/>
+      <!-- 5 pixel squares for 5 wiki types -->
+      <rect x="614" y="234" width="10" height="10" fill="#2563eb"/>
+      <rect x="632" y="234" width="10" height="10" fill="#0f9d76"/>
+      <rect x="650" y="234" width="10" height="10" fill="#5b5bd6"/>
+      <rect x="668" y="234" width="10" height="10" fill="#d97706"/>
+      <rect x="686" y="234" width="10" height="10" fill="#d96b38"/>
+      <text x="656" y="278" text-anchor="middle" fill="#312e81" font-size="30" font-weight="800">互联 Wiki</text>
+      <text x="656" y="308" text-anchor="middle" fill="#4f46e5" font-size="20" font-weight="600">持续更新 · 自动互链</text>
+
+      <!-- Write-back stepped dashed loop from Q&A back to Wiki Hub -->
+      <path d="M 1010 202 L 1010 184 L 656 184 L 656 212" fill="none" stroke="#0f9d76" stroke-width="2" stroke-dasharray="6 5"/>
+      <polygon points="649,209 663,209 656,220" fill="#0f9d76"/>
+
+      <!-- Branch A: Query -->
+      <path d="M 780 256 L 824 256 L 824 234 L 856 234" fill="none" stroke="#0f9d76" stroke-width="2.5"/>
+      <polygon points="852,227 866,234 852,241" fill="#0f9d76"/>
+      <rect x="872" y="206" width="280" height="60" rx="4" fill="#a7f3d0"/>
+      <rect x="868" y="202" width="280" height="60" rx="4" fill="#ecfdf5" stroke="#0f9d76" stroke-width="2"/>
+      <text x="1008" y="241" text-anchor="middle" fill="#065f46" font-size="24" font-weight="800">溯源问答 · 可回写</text>
+
+      <!-- Branch B: Outputs -->
+      <path d="M 780 290 L 824 290 L 824 316 L 856 316" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 4"/>
+      <polygon points="852,309 866,316 852,323" fill="#d97706"/>
+      <rect x="872" y="288" width="280" height="60" rx="4" fill="#fde68a"/>
+      <rect x="868" y="284" width="280" height="60" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+      <text x="1008" y="323" text-anchor="middle" fill="#92400e" font-size="24" font-weight="800">Outputs 成品</text>
+    </g>
+  </g>
+</svg>
