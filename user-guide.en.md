@@ -4,7 +4,7 @@
 
 # wiki-wiki User Guide
 
-> [README.en.md](README.en.md) gets your vault running in five minutes; this guide is your day-to-day reference for workflows, review, troubleshooting, and optional add-ons (agent rules live in [AGENTS.md](AGENTS.md) and `.agents/`).
+> [The English README](README.md#user-content-wiki-en) gets your vault running in five minutes; this guide is your day-to-day reference for workflows, review, troubleshooting, and optional add-ons (agent rules live in [AGENTS.md](AGENTS.md) and `.agents/`).
 >
 > Commands below use `python3` (substitute `python` or `py -3` on Windows). Core scripts are CI-tested on Linux and Windows, with macOS verified locally.
 
@@ -187,7 +187,7 @@ python3 scripts/check_style.py
 
 ### Required Obsidian Settings
 
-These three settings match `README.en.md`:
+These three settings match the [quick setup instructions](README.md#quick-setup).
 
 1. **Attachment folder**: **Settings → Files and links → Default location for new attachments** → `01-raw/assets/images`.
 2. **Automatic link updates**: **Settings → Files and links** → enable **Automatically update internal links**.
