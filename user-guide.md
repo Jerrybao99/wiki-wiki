@@ -212,21 +212,24 @@ python3 scripts/check_style.py
 </details>
 
 <details>
-<summary>展开查看：隐藏 scripts/ 工程目录（零插件）</summary>
+<summary>展开查看：在文件树中隐藏工程目录、英文文档和许可文件（无需插件）</summary>
 
-`.agents/`、`.qmd/` 这类点目录在 Obsidian 里默认就是隐藏的。如果你想把代码目录 `scripts/` 也藏起来，用原生设置两步就能搞定（`.obsidian/` 已被 `.gitignore` 忽略）：
+下面的 CSS 只隐藏文件树里的 `scripts/` 和根目录下的四个文件。搜索、链接和同步设置保持不变。要让这些文件继续同步，保留原文件名和原有同步范围。无扩展名的 `LICENSE` 需要在「设置 → 同步」中开启「同步所有其他类型」。
 
-1. **从搜索和图谱里排除**：「设置 → 文件与链接 → 已排除的文件」里加上 `scripts/`（快速切换和链接补全也会同步降权）。
-2. **从左侧文件树彻底隐藏**：在 `.obsidian/snippets/` 下新建 `hide-scripts.css`，粘贴下面的 CSS，再到「设置 → 外观 → CSS 代码片段」里把开关打开。
-
-`hide-scripts.css` 内容：
+在「设置 → 外观 → CSS 代码片段」中打开片段文件夹，新建或更新 `hide-scripts.css`，保存后刷新列表并启用。需要临时查看这些文件时，关闭该片段即可。
 
 ```css
 .tree-item:has(> .nav-folder-title[data-path="scripts"]),
-.nav-folder:has(> .nav-folder-title[data-path="scripts"]) {
+.nav-folder:has(> .nav-folder-title[data-path="scripts"]),
+.tree-item:has(> .nav-file-title[data-path="README.en.md"]),
+.tree-item:has(> .nav-file-title[data-path="user-guide.en.md"]),
+.tree-item:has(> .nav-file-title[data-path="LICENSE"]),
+.tree-item:has(> .nav-file-title[data-path="THIRD_PARTY_NOTICES.md"]) {
   display: none !important;
 }
 ```
+
+如果还想从搜索和关系图谱中排除 `scripts/`，可在「设置 → 文件与链接 → 已排除的文件」中添加 `scripts/`。这也会降低它在快速切换和链接补全中的排序。
 
 </details>
 

@@ -224,19 +224,24 @@ Example interpreter prompt (for Chinese punctuation/paragraphs; adapt the target
 </details>
 
 <details>
-<summary>Expand: Hide scripts/ in Obsidian (No Plugins)</summary>
+<summary>Expand: Hide scripts, English docs, and license files in the file explorer (no plugins)</summary>
 
-Dotfolders like `.agents/` and `.qmd/` are already hidden in Obsidian. To hide `scripts/` as well (`.obsidian/` is ignored by `.gitignore`):
+This CSS hides `scripts/` and four files at the vault root in the file explorer only. Search, links, and sync settings stay unchanged. To keep the files in sync, retain their names and sync scope. The extensionless `LICENSE` file requires **Settings → Sync → Sync all other types**.
 
-1. **Exclude from search and graph**: Add `scripts/` under **Settings → Files and links → Excluded files**.
-2. **Hide from the left file explorer**: Create `.obsidian/snippets/hide-scripts.css` with the snippet below and enable it under **Settings → Appearance → CSS snippets**.
+Open the snippets folder under **Settings → Appearance → CSS snippets**. Create or update `hide-scripts.css` with the CSS below, save it, reload the list, and enable the snippet. Toggle it off to see the files again.
 
 ```css
 .tree-item:has(> .nav-folder-title[data-path="scripts"]),
-.nav-folder:has(> .nav-folder-title[data-path="scripts"]) {
+.nav-folder:has(> .nav-folder-title[data-path="scripts"]),
+.tree-item:has(> .nav-file-title[data-path="README.en.md"]),
+.tree-item:has(> .nav-file-title[data-path="user-guide.en.md"]),
+.tree-item:has(> .nav-file-title[data-path="LICENSE"]),
+.tree-item:has(> .nav-file-title[data-path="THIRD_PARTY_NOTICES.md"]) {
   display: none !important;
 }
 ```
+
+To also hide `scripts/` from search and the graph, add it under **Settings → Files and links → Excluded files**. This also lowers its ranking in the quick switcher and link suggestions.
 
 </details>
 
