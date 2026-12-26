@@ -55,7 +55,7 @@ The workflow rules live in [AGENTS.md](AGENTS.md) and `.agents/`, backed by zero
 
 | Requirement | Version / Scope | Notes |
 | :-- | :-- | :-- |
-| OS | macOS / Windows | Core Python scripts are CI-tested on macOS and Windows (Linux should work but is not in CI yet). Optional QMD vector search supports macOS (x64 / arm64) and Windows x64; Windows ARM64 is not supported |
+| OS | macOS / Windows / Linux | Core scripts and QMD BM25 smoke tests are CI-tested on Linux and Windows, with macOS verified locally. Optional QMD vector search supports macOS (x64 / arm64), Linux, and Windows x64; Windows ARM64 is not supported |
 | Git | Any recent version | Clone and pull framework updates |
 | Python | `3.10+` | Runs local verification scripts with zero third-party packages (`python3` on macOS/Linux, `python` or `py -3` on Windows) |
 | Obsidian | Latest | Vault browsing, backlinks, and the Bases review board |

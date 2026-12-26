@@ -6,13 +6,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  windows-unit-tests:
-    name: Unit Tests (windows-latest / Python ${{ matrix.python-version }})
-    runs-on: windows-latest
+  unit-tests:
+    name: Unit Tests (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
@@ -22,95 +27,18 @@ jobs:
       - name: Run Python unit tests
         run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
 
-  windows-qmd-smoke:
-    name: QMD Smoke (windows-latest / Node 22)
-    runs-on: windows-latest
+  qmd-smoke:
+    name: QMD Smoke (${{ matrix.os }} / Node 22)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Initialize local tracking files and verify structure
-        run: python scripts/verify_wiki.py --init
-      - name: Seed temporary CI wiki page for indexing verification
-        shell: python
-        run: |
-          from pathlib import Path
-
-          Path("02-wiki/01-overview/smoke.md").write_text(
-              '---\n'
-              'title: "smoke"\n'
-              'type: overview\n'
-              'summary: "CI smoke"\n'
-              'tags: ["ci", "smoke"]\n'
-              'aliases: []\n'
-              'status: draft\n'
-              'reviewed: false\n'
-              'sources: []\n'
-              'created: 2026-12-26\n'
-              'updated: 2026-12-26\n'
-              '---\n\n'
-              'crossplatform_smoke_token\n',
-              encoding="utf-8",
-              newline="\n",
-          )
-      - name: QMD setup (skip model download and embed)
-        run: python scripts/wiki_qmd.py setup --skip-pull --skip-embed
-      - name: Verify QMD status JSON reflects indexed document
-        shell: python
-        run: |
-          import json
-          import subprocess
-          import sys
-
-          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-          out = subprocess.check_output(
-              [sys.executable, "scripts/wiki_qmd.py", "status", "--json"],
-              text=True,
-              encoding="utf-8",
-          )
-          data = json.loads(out)
-          print(out)
-          assert data["state"] == "needs_embed", data
-          assert data["reason"] == "no_vectors", data
-          assert data["active_docs"] >= 1, data
-      - name: QMD sync without embed
-        run: python scripts/wiki_qmd.py sync --no-embed
-      - name: Verify BM25 search hits seeded CI page
-        shell: python
-        run: |
-          import json
-          import subprocess
-          import sys
-
-          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-          out = subprocess.check_output(
-              [sys.executable, "scripts/wiki_qmd.py", "search", "--json", "crossplatform_smoke_token"],
-              text=True,
-              encoding="utf-8",
-          )
-          items = json.loads(out)
-          print(out)
-          assert isinstance(items, list) and len(items) >= 1, items
-
-  macos-checks:
-    name: macOS Checks (Python 3.10 & 3.13 + QMD Smoke)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-      - name: Run Python 3.10 unit tests
-        run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Run Python 3.13 unit tests
-        run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

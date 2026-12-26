@@ -6,7 +6,7 @@
 
 > [README.md](README.md) 负责 5 分钟上手；这份指南留给日常翻查，涵盖日常用法、验收、排障与可选增强（AI 规则见 [AGENTS.md](AGENTS.md) 与 `.agents/`）。
 >
-> 下文命令默认写 `python3`，Windows 换用 `python` 或 `py -3`（核心脚本 CI 覆盖 macOS 与 Windows，Linux 理论兼容）。
+> 下文命令默认写 `python3`，Windows 换用 `python` 或 `py -3`（核心脚本 CI 覆盖 Linux 与 Windows，macOS 已在本机实测）。
 
 [目录与边界](#目录与边界) · [日常怎么用](#日常怎么用) · [如何验收页面](#如何验收页面) · [常用对话速查](#常用对话速查) · [本地校验与排障](#本地校验与排障) · [软件配置](#软件配置) · [可选增强](#可选增强) · [附录](#附录)
 
@@ -257,7 +257,7 @@ python3 scripts/check_style.py
 
 等知识库页面越攒越多、光靠 `index.md` 和关键词偶尔搜不到意译表达时，可以按需启用项目隔离的 `@tobilu/qmd@2.9.0`，补充**离线中文 / 多语言语义召回**。不启用也完全不影响使用，日常工作流会自动输出 `[qmd:skip]` 跳过。
 
-- **环境与平台边界**：需要 **Node.js ≥ 22**（推荐 Node 22 / 24 LTS）和 `npm`。所有依赖、配置、SQLite 索引和本地 GGUF 模型都锁在 `.qmd/` 目录里，不会碰你的全局环境。可选向量检索支持 macOS（x64 / arm64）和 Windows **x64**（上游 `sqlite-vec@0.1.9` 暂未提供 Windows ARM64 原生向量扩展）；仓库必须放在本地磁盘，不支持 UNC 网络共享路径。当前 CI 在 macOS 与 Windows 上验证了 QMD 安装、索引与 BM25 检索，不下载大模型，因此完整 GGUF 向量推理需按本机环境实测。
+- **环境与平台边界**：需要 **Node.js ≥ 22**（推荐 Node 22 / 24 LTS）和 `npm`。所有依赖、配置、SQLite 索引和本地 GGUF 模型都锁在 `.qmd/` 目录里，不会碰你的全局环境。可选向量检索支持 macOS（x64 / arm64）、Linux 和 Windows **x64**（上游 `sqlite-vec@0.1.9` 暂未提供 Windows ARM64 原生向量扩展）；仓库必须放在本地磁盘，不支持 UNC 网络共享路径。当前 CI 在 Linux 与 Windows 上验证了 QMD 安装、索引与 BM25 检索，macOS 已在本机实测；CI 不下载大模型，完整 GGUF 向量推理需按本机环境实测。
 - **下载来源与免模型模式边界**：`setup` 会从 Hugging Face 下载三套 GGUF 模型，连同依赖一共约占 **3 GB** 空间，执行前要确认本机能连上 Hugging Face。如果只想先用亚秒级的 BM25 关键词检索、暂时不下模型，可以跑 `python3 scripts/wiki_qmd.py setup --skip-pull --skip-embed`——注意这是**当次安装选项**而非持久免模型模式，后续仅做 BM25 同步时要显式运行 `python3 scripts/wiki_qmd.py sync --no-embed`（直接跑 `sync` 仍会尝试向量嵌入）。另外，`vsearch` 首次冷启动需要加载本地模型，纯 CPU 环境下大概要等 **50–60 秒**。
 - **默认检索范围**：不用起后台常驻进程。默认只搜 `wiki` 集合（已排除 `index.md` 和 `log.md`）；`-c raw` 仅索引顶层 `01-raw/*.md`（不含 PDF），`-c all` 合并搜索两者。
 

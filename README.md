@@ -52,7 +52,7 @@
 
 | 依赖 | 要求 | 备注 |
 | :-- | :-- | :-- |
-| 操作系统 | macOS / Windows | 核心脚本的 CI 覆盖 macOS 与 Windows（Linux 理论兼容，暂未纳入 CI）；可选 QMD 向量检索支持 macOS（x64 / arm64）与 Windows x64，暂不支持 Windows ARM64 |
+| 操作系统 | macOS / Windows / Linux | 核心脚本与 QMD 冒烟测试的 CI 覆盖 Linux 与 Windows，macOS 已在本机实测；可选 QMD 向量检索支持 macOS（x64 / arm64）、Linux 与 Windows x64，暂不支持 Windows ARM64 |
 | Git | 任意版本 | 克隆与更新框架骨架 |
 | Python | `3.10+` | 运行本地校验脚本，零第三方依赖（macOS 用 `python3`，Windows 用 `python` 或 `py -3`） |
 | Obsidian | 最新版 | 知识库浏览、双链维护与审核看板 |

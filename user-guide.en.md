@@ -6,7 +6,7 @@
 
 > [README.en.md](README.en.md) gets your vault running in five minutes; this guide is your day-to-day reference for workflows, review, troubleshooting, and optional add-ons (agent rules live in [AGENTS.md](AGENTS.md) and `.agents/`).
 >
-> Commands below use `python3` (substitute `python` or `py -3` on Windows). Core scripts are CI-tested on macOS and Windows; Linux should work directly.
+> Commands below use `python3` (substitute `python` or `py -3` on Windows). Core scripts are CI-tested on Linux and Windows, with macOS verified locally.
 
 [Folders and Guardrails](#folders-and-guardrails) · [Daily Workflow](#daily-workflow) · [Reviewing AI-Written Pages](#reviewing-ai-written-pages) · [Prompt Cheat Sheet](#prompt-cheat-sheet) · [Local Verification and Troubleshooting](#local-verification-and-troubleshooting) · [App Configuration](#app-configuration) · [Optional Enhancements](#optional-enhancements) · [Appendix](#appendix)
 
@@ -267,7 +267,7 @@ No third-party plugin is needed. Ask your agent to generate a `.canvas` topic ma
 
 Once your wiki grows large enough that `index.md` and keyword search miss paraphrased concepts, you can optionally enable project-isolated `@tobilu/qmd@2.9.0` for **offline multilingual semantic search**. Leaving it uninstalled has zero impact—workflows automatically log `[qmd:skip]` and continue.
 
-- **Environment & platform scope**: Requires **Node.js ≥ 22** (Node 22 / 24 LTS recommended) and `npm`. All dependencies, SQLite indices, config, and GGUF models stay isolated inside `.qmd/`. Vector search supports macOS (x64 / arm64) and Windows **x64** (upstream `sqlite-vec@0.1.9` does not ship Windows ARM64 prebuilts); the repo must live on a local disk (no UNC network paths). CI currently validates QMD setup, indexing, and BM25 search on macOS and Windows without downloading GGUF models, so full local vector inference depends on your local machine.
+- **Environment & platform scope**: Requires **Node.js ≥ 22** (Node 22 / 24 LTS recommended) and `npm`. All dependencies, SQLite indices, config, and GGUF models stay isolated inside `.qmd/`. Vector search supports macOS (x64 / arm64), Linux, and Windows **x64** (upstream `sqlite-vec@0.1.9` does not ship Windows ARM64 prebuilts); the repo must live on a local disk (no UNC network paths). CI validates QMD setup, indexing, and BM25 search on Linux and Windows (with macOS verified locally) without downloading GGUF models, so full local vector inference depends on your local machine.
 - **Downloads & BM25-only boundary**: `setup` downloads three GGUF models from Hugging Face (~**3 GB** total including dependencies). To try sub-second BM25 keyword search without downloading models, run `python3 scripts/wiki_qmd.py setup --skip-pull --skip-embed`—note that this is a **per-command setup flag**, not a persistent no-model mode, so subsequent BM25-only syncs should run `python3 scripts/wiki_qmd.py sync --no-embed`. On CPU-only machines, `vsearch` cold start takes roughly **50–60 seconds** while loading models.
 - **Default search scope**: No background daemon required. Searches the `wiki` collection by default (`index.md` and `log.md` excluded). Pass `-c raw` to search archived top-level `01-raw/*.md` files only (PDFs are not indexed), or `-c all` for both.
 
