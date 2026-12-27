@@ -41,12 +41,12 @@
 5. **跟读确认（必须停下来等用户回复）**：向用户呈现：
    - 3–7 条核心要点；
    - 价值判断：新增知识 / 扩展已有页 / 与现有内容矛盾 / 没有干货（建议 `no material`）；
-   - 拟新建与拟更新的页面清单（明确写出 `[[文件名]]` 及所属子目录）；
+   - 拟新建与拟更新的页面清单（明确写出 `[[文件名]]`、所属子目录及拟打 `tags`）；
    - 发现的矛盾点、反方视角与资料缺口。
    - **等待用户确认或调整侧重点后，才能落盘写 `02-wiki/`。**
 6. **写页面**：
    - 先写 `02-wiki/05-sources/` 来源摘要页，再新建或更新 `02-wiki/03-entities/`、`02-wiki/02-concepts/` 等页面；新建前先按文件名和别名查重，已存在则扩展。
-   - 建页前先读取 `.agents/templates.md` 对应页面骨架，补齐全部必填 Frontmatter 字段；`reviewed` 一律写 `false`；`source_url` 仅写进 `source` 页；`related` 双链在 YAML 中必须加引号。
+   - 建页前先读取 `.agents/templates.md` 对应页面骨架，补齐全部必填 Frontmatter 字段；`reviewed` 一律写 `false`；`source_url` 仅写进 `source` 页；`related` 双链在 YAML 中必须加引号；`tags` 按 `AGENTS.md §4` 先检索并优先复用 `02-wiki/` 已有标签（2–4 个主题词），不照搬原稿/剪藏或草稿里的宽泛标签，不混入页面类型、状态或 `clippings`。
    - 精确数字、日期、直接引文必须先在 `01-raw/` 原文定位再写；引文保持原语种，译文放引号外括号；正文标注 `[extracted]` / `[inferred]` / `[ambiguous]` / `[disputed]` 与 `[coverage: high|medium|low]`。
    - 发现矛盾使用 `> [!contradiction] 来源A vs 来源B` 并在 `tags` 添加 `"矛盾"`；旧结论不删，补 `> **Status: Outdated (YYYY-MM-DD)**` 或 `> **Status: Disputed**`。
 7. **记账**：
