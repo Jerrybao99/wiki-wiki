@@ -71,6 +71,7 @@ updated: 2026-12-23
 | 改名、合并、拆分或处理重复页 | `.agents/workflows/migrate.md` |
 | 明确要求交付手册、SOP、报告、Marp 演示文稿或 Canvas 白板 | `.agents/workflows/outputs.md` |
 | 新建或补全知识页 | 另读 `.agents/templates.md` 中对应 `type` 的骨架 |
+| 询问本仓库用法、配置、排障或规则（不触发知识工作流、不记日志） | 按需读 `user-guide.md`（英文读 `user-guide.en.md`）与 `README.md` 直接作答并附章节位置；核实具体步骤或脚本行为以 `.agents/` 与 `scripts/` 为准 |
 
 ## 6. 校验与检索命令
 
