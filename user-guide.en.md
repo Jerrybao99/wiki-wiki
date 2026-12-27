@@ -359,6 +359,7 @@ Install **Material Icon Theme** (`PKief.material-icon-theme`) and add the follow
     "03-entities": "class",
     "04-comparisons": "delta",
     "05-sources": "resource",
+    "handbook": "lib",
     ".qmd": "database"
   }
 }

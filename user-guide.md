@@ -347,6 +347,7 @@ Remove-Item -LiteralPath '.qmd' -Recurse -Force
     "03-entities": "class",
     "04-comparisons": "delta",
     "05-sources": "resource",
+    "handbook": "lib",
     ".qmd": "database"
   }
 }
