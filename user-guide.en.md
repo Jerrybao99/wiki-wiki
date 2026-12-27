@@ -110,6 +110,8 @@ Every ~5 ingests, the agent reminds you that a lint run may be useful, but never
 - **Tier B (report only)**: Suspect numbers, dates, and quotes, evidence errors (such as broken `sources` paths), and unreferenced raw files from `check_evidence.py`, plus PDF manual-review items.
 - **Tier C (approval required)**: Cross-page contradictions, knowledge gaps, fragmented tag merges, and style edits on already-reviewed pages.
 
+If a lint run or daily browsing surfaces a page that needs to be **renamed, merged, or split**, the agent never changes page identity during ingest or lint—it runs the dedicated `migrate` workflow instead: auditing incoming links (including checking whether any read-only `01-raw/` file links to the page), proposing an exact mapping for your approval, preferring Obsidian CLI so links update cleanly (keeping merged source pages as `status: superseded` by default rather than silently deleting them), and resetting `reviewed: false` on every touched page.
+
 ## Reviewing AI-Written Pages
 
 ### 3-Point Review Checklist
@@ -160,7 +162,7 @@ No client-specific slash commands are required. Ask naturally, and any agent tha
 | **Single / Batch Ingest** | "Ingest the article I just put in `00-inbox/`." or "Scan `00-inbox/` and list what is worth ingesting." | Pre-checks and archives raw sources, presents takeaways and a page plan, waits for your confirmation before writing `02-wiki/`, and runs `verify_wiki.py` + `check_evidence.py`. Low-value items can stop cleanly via `no material`. |
 | **Query, Write-Back & Archive** | "Compare approach A and B using my wiki." / "Save that comparison as a wiki page." / "Archive `[[综述_xxx]]` as a snapshot." | Triggers on vault questions (not casual chat), logs to `log.md`, and runs `verify_wiki.py`. Saving a new page or setting `status: archived` always requires your approval. |
 | **Health Check (Lint)** | "Run a full lint check on my wiki." | **Manual only** (never auto-runs; suggested every ~5 ingests). Runs all three scripts, auto-fixes Tier A issues, reports Tier B suspects, and asks before touching Tier C items. |
-| **Rename / Merge / Split** | "Rename `[[概念_旧名]]` to `[[概念_新名]]`." or "Propose how to merge these two duplicate pages." | Isolated from ingest/lint, requires approval, checks whether `01-raw/` links to the page first, prefers Obsidian CLI for link updates, and resets `reviewed: false` on all AI-edited pages. |
+| **Rename / Merge / Split (`migrate`)** | "Rename `[[概念_旧名]]` to `[[概念_新名]]`." or "Propose how to merge these two duplicate pages." | Isolated from ingest/lint, requires approval, checks whether `01-raw/` links to the page first, prefers Obsidian CLI for link updates, and resets `reviewed: false` on all AI-edited pages. |
 | **Deliverables** | "Draft a practical handbook on topic X in `03-outputs/` based on `02-wiki/`." | Only writes to `03-outputs/` when explicitly requested, using dated snapshot filenames by default. |
 
 > [!TIP]
