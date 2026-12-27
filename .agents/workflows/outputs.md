@@ -29,7 +29,7 @@
 
 ### 3. 生成成品文件
 
-1. **文件命名**：统一落盘为 `03-outputs/YYYY-MM-DD-<主题>.md`（也可按用途或主题自由建子目录分类，如 `03-outputs/slides/YYYY-MM-DD-<主题>.md`，使用清晰可读的主题名避免覆盖历史版本）。
+1. **文件命名**：Markdown 成品默认落盘为 `03-outputs/YYYY-MM-DD-<主题>.md`（可按用途或主题自由建子目录分类，如 `03-outputs/slides/YYYY-MM-DD-<主题>.md`）；若用户指定了文件名或路径，优先按用户指定命名（扩展名用小写 `.md`，避免非法字符与覆盖已有文件）。
 2. **Frontmatter 规范**：
    - 普通交付件（报告 / 手册 / SOP）：
      ```yaml
@@ -49,11 +49,11 @@
 
 ### 4. 快照保护与记账
 
-1. **默认时点快照保护**：成品生成后即视为该日期的定稿快照，不随后续 `02-wiki/` 更新自动回头改写；日后需要更新版本时，另建新日期文件 `03-outputs/YYYY-MM-DD-<主题>.md`。
+1. **默认时点快照保护**：成品生成后即视为该日期的定稿快照，不随后续 `02-wiki/` 更新自动回头改写；日后需要更新版本时，另建新文件（默认加新日期前缀，或按用户指定新文件名），不覆盖历史快照。
 2. `03-outputs/` 不登记进 `02-wiki/index.md`，也不接受 `verify_wiki.py` 的内容页 schema 校验（兼容 Marp 等专用 Frontmatter）。
-3. 在 `02-wiki/log.md` 底部追加记录：
+3. 在 `02-wiki/log.md` 底部追加记录（写实际相对路径）：
    ```markdown
-   ## [YYYY-MM-DD] output | 03-outputs/YYYY-MM-DD-<主题>.md
+   ## [YYYY-MM-DD] output | 03-outputs/<实际相对路径>
    ```
 4. 完成后运行 `python3 scripts/verify_wiki.py` 确认 `02-wiki/log.md` 时序与全库结构仍为 0 FAIL。
 
@@ -61,7 +61,7 @@
 
 ## 改哪些文件
 
-- 新建的交付成品：`03-outputs/YYYY-MM-DD-<主题>.md`（或 `.canvas` / 子目录内对应路径）。
+- 新建的交付成品：`03-outputs/` 下的 Markdown（默认 `YYYY-MM-DD-<主题>.md` 或用户指定文件名）或 `.canvas` 文件。
 - 操作日志：`02-wiki/log.md`。
 
 ---
