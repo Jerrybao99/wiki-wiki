@@ -31,8 +31,8 @@
      - **无损机械降噪**：检查是否夹带网页剪藏杂讯（导航、广告、推荐阅读、分享按钮、页脚）、空链接或站内残缺链接（如 `[文字]()`、`[文字](/path)`、`[文字](#...)`、`[](url)`）、缺失来源链接/日期或明显排版断行；若有，提示是否先做无损清洗（残缺链接去壳保留正文、纯空壳删除，完整 `http(s)://` 外链默认保留；严禁语义改写，不改原文表述、数字、日期与引文）。
    - 若在预检阶段修改了原文件，进入第 3 步前以最终文件重算 SHA256 再核对一次 `01-raw/.manifest.json`。
 3. **归档原文**：
-   - 将文件从 `00-inbox/` 移动并重命名为 `01-raw/YYYY-MM-DD-slug.md` 或 `.pdf`（日期取入库当日，slug ≤ 60 字符）。
-   - **优先使用 `obsidian move` / `obsidian rename`** 让 Obsidian 自动更新图片与链接；若 Obsidian 正在运行但未开启 CLI，先提示用户启用 CLI、在 Obsidian 中手动移动或关闭 Obsidian 后再继续；仅当 Obsidian 未运行时使用当前 Shell 对应的移动命令（Bash/Zsh 用 `mv`，PowerShell 用 `Move-Item`，CMD 用 `move`；`00-inbox/` 下的新稿默认未被 Git 跟踪，不能用 `git mv`），事后必须跑 `verify_wiki.py` 检查断链。
+   - 默认将文件从 `00-inbox/` 移动并重命名为顶层 `01-raw/YYYY-MM-DD-slug.md` 或 `.pdf`（日期取入库当日，slug ≤ 60 字符）；若用户约定启用时间分桶，统一按归档文件名中的日期归入 `01-raw/YYYY/` 或 `01-raw/YYYY/MM/`。不得建主题子目录、非法月份或更深嵌套，也不支持符号链接；原稿文件名须全局唯一（不区分大小写），已归档原稿不得跨桶移动或移回顶层。
+   - **优先使用 `obsidian move` / `obsidian rename`** 让 Obsidian 自动更新图片与链接；若 Obsidian 正在运行但未开启 CLI，先提示用户启用 CLI、在 Obsidian 中手动移动或关闭 Obsidian 后再继续；仅当 Obsidian 未运行时使用当前 Shell 对应的移动命令（若启用分桶，先创建目标目录，如 Bash/Zsh 用 `mkdir -p`、PowerShell 用 `New-Item -ItemType Directory -Force`；再用 `mv` / `Move-Item` / `move`；`00-inbox/` 下的新稿默认未被 Git 跟踪，不能用 `git mv`），事后必须跑 `verify_wiki.py` 检查断链。
    - 保持 Web Clipper 原生 Frontmatter 原样不动；核对正文引用的本地图片已落盘到 `01-raw/assets/images/`。确认所有需要补充的 `> [!translation]` 双语对照译文均已在归档算哈希前写完，之后永不再改原文。
    - 计算最终归档文件的 SHA256，在 `01-raw/.manifest.json` 登记条目：`source_path`、`hash`（64 位小写 SHA256）、`status: "deferred"`、`loaded_at`、`ingested_at: null`、`pages_created: []`、`pages_updated: []`、`notes`。
 4. **通读与看图**：
@@ -52,7 +52,7 @@
 7. **记账**：
    - 更新 `02-wiki/index.md`（按类型放到五个固定二级标题下，格式 `- [[文件名]] — summary`）。
    - 在 `02-wiki/log.md` 底部追加：
-     `## [YYYY-MM-DD] ingest | <标题>`、`- Raw: 01-raw/<文件>`、`- 新建: [[a]], [[b]]`、`- 更新: [[c]]`。
+     `## [YYYY-MM-DD] ingest | <标题>`、`- Raw: 01-raw/<归档相对路径>`、`- 新建: [[a]], [[b]]`、`- 更新: [[c]]`。
    - 将 `01-raw/.manifest.json` 对应条目更新为 `status: "ingested"`，填入 `ingested_at`、`pages_created`、`pages_updated`。
 8. **自检**：
    - 运行 `python3 scripts/verify_wiki.py`，必须 0 FAIL（退出码 0）。
@@ -61,7 +61,7 @@
 
 ### `no material` 止损分支
 
-- 资料干货不足时：原文照样归档到 `01-raw/`，`01-raw/.manifest.json` 记 `status: "no_material"`，`02-wiki/log.md` 底部追加 `## [YYYY-MM-DD] ingest | no material: 01-raw/<文件>`，不新建任何 `02-wiki/` 内容页。
+- 资料干货不足时：原文照样归档到 `01-raw/`，`01-raw/.manifest.json` 记 `status: "no_material"`，`02-wiki/log.md` 底部追加 `## [YYYY-MM-DD] ingest | no material: 01-raw/<归档相对路径>`，不新建任何 `02-wiki/` 内容页。
 
 ### 批量模式（按需）
 
@@ -72,7 +72,7 @@
 
 ## 改哪些文件
 
-- 归档原文：`01-raw/YYYY-MM-DD-slug.md`（或 `.pdf`）与正文实际引用的 `01-raw/assets/images/<图片>`。
+- 归档原文：`01-raw/<归档相对路径>`（默认 `01-raw/YYYY-MM-DD-slug.md/.pdf`，约定分桶时为 `01-raw/YYYY/` 或 `01-raw/YYYY/MM/` 下同名文件）与正文实际引用的 `01-raw/assets/images/<图片>`。
 - 账本与导航：`01-raw/.manifest.json`、`02-wiki/index.md`、`02-wiki/log.md`。
 - 内容页：本次新建或更新的 `02-wiki/{01-overview,02-concepts,03-entities,04-comparisons,05-sources}/*.md`。
 

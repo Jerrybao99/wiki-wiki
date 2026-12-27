@@ -66,6 +66,19 @@ jobs:
               encoding="utf-8",
               newline="\n",
           )
+          raw_samples = {
+              "01-raw/smoke-top.md": "raw_smoke_top_token\n",
+              "01-raw/2026/smoke-year.md": "raw_smoke_year_token\n",
+              "01-raw/2026/12/smoke-month.md": "raw_smoke_month_token\n",
+              "01-raw/2026/01/smoke-upper.MD": "raw_smoke_upper_ext_token\n",
+              "01-raw/assets/ignored.md": "raw_smoke_assets_ignored_token\n",
+              "01-raw/ai/ignored-topic.md": "raw_smoke_topic_ignored_token\n",
+              "01-raw/2026/13/ignored-month.md": "raw_smoke_month_ignored_token\n",
+          }
+          for rel, content in raw_samples.items():
+              p = Path(rel)
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_text(content, encoding="utf-8", newline="\n")
       - name: QMD setup (skip model download and embed)
         run: python scripts/wiki_qmd.py setup --skip-pull --skip-embed
       - name: Verify QMD status JSON reflects indexed document
@@ -104,3 +117,40 @@ jobs:
           items = json.loads(out)
           print(out)
           assert isinstance(items, list) and len(items) >= 1, items
+      - name: Verify BM25 raw collection whitelist glob
+        shell: python
+        run: |
+          import json
+          import subprocess
+          import sys
+
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          positive_tokens = (
+              "raw_smoke_top_token",
+              "raw_smoke_year_token",
+              "raw_smoke_month_token",
+              "raw_smoke_upper_ext_token",
+          )
+          negative_tokens = (
+              "raw_smoke_assets_ignored_token",
+              "raw_smoke_topic_ignored_token",
+              "raw_smoke_month_ignored_token",
+          )
+          for token in positive_tokens:
+              out = subprocess.check_output(
+                  [sys.executable, "scripts/wiki_qmd.py", "search", "-c", "raw", "--json", token],
+                  text=True,
+                  encoding="utf-8",
+              )
+              items = json.loads(out)
+              print(f"POS {token}: {out}")
+              assert isinstance(items, list) and len(items) >= 1, (token, items)
+          for token in negative_tokens:
+              out = subprocess.check_output(
+                  [sys.executable, "scripts/wiki_qmd.py", "search", "-c", "raw", "--json", token],
+                  text=True,
+                  encoding="utf-8",
+              )
+              items = json.loads(out)
+              print(f"NEG {token}: {out}")
+              assert items == [], (token, items)

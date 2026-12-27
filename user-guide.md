@@ -18,7 +18,7 @@
 
 ### 目录与五类页面定位
 
-`01-raw/` 里不建主题子目录，所有原稿都按 `YYYY-MM-DD-slug.md/.pdf` 摊在顶层。这样既不用纠结一篇文章该放哪个文件夹，也不会因为日后挪目录把路径和校验哈希弄乱。
+`01-raw/` 里不建主题子目录（含 `references` 等），默认所有原稿都按 `YYYY-MM-DD-slug.md/.pdf` 摊在顶层。当归档体量较大（如破千篇）或提前约定时，可选按归档文件名中的日期分桶放入 `01-raw/YYYY/` 或 `01-raw/YYYY/MM/`；平铺与时间分桶可混合共存，零迁移成本。原稿文件名须全局唯一（不区分大小写），路径一经锁入 `.manifest.json` 就不得跨桶移动或移回顶层。
 
 真正的分类和浏览交给 `02-wiki/`。里面分成五类页面，再配上标签、`index.md`、`log.md` 以及每页 Frontmatter 里的 `summary`，你自己翻找和让 AI 检索都够快：
 
@@ -34,7 +34,7 @@
 
 为了确保原文不被误改、每条结论都经得起追溯，仓库准备了四层保障：
 
-- **原文只读约定与哈希检测**：顶层 `01-raw/*.md` 和 `01-raw/*.pdf` 归档后会登记 SHA256，后续执行 `verify_wiki.py` 时会重算哈希检测改动（属于校验时检测，不是文件系统只读锁；`01-raw/assets/images/` 里的图片附件单独归档，目前不纳入逐文件哈希校验）。
+- **原文只读约定与哈希检测**：`01-raw/` 下的归档原稿（顶层及可选 `YYYY/`、`YYYY/MM/` 时间分桶内的 `*.md` / `*.pdf`）归档后会登记 SHA256，后续执行 `verify_wiki.py` 时会重算哈希检测改动（属于校验时检测，不是文件系统只读锁；`01-raw/assets/images/` 里的图片附件单独归档，目前不纳入逐文件哈希校验）。
 - **人工核验门禁**：只要是 AI 新建或改过的 `02-wiki/` 页面，`reviewed` 一律写成 `false`，必须经你在 [review-board.base](review-board.base) 里亲自勾选才算通过。
 - **冲突留痕不覆盖**：不同资料说法冲突时，AI 会用 `> [!contradiction]` 把各方观点并排摆出来，同时给页面加上 `"矛盾"` 标签；旧结论也不直接删掉，而是标上 `Status: Outdated` 或 `Status: Disputed` 保留来龙去脉。
 - **本地脚本兜底**：仓库自带结构（`verify_wiki.py`）、证据（`check_evidence.py`）和排版（`check_style.py`）三条纯 Python 标准库校验脚本。入库时执行结构与证据检查，定期体检（lint）时三条都会跑一遍（命令和排障见「[本地校验与排障](#本地校验与排障)」）。
@@ -279,7 +279,7 @@ python3 scripts/check_style.py
 
 - **环境与平台边界**：需要 **Node.js ≥ 22**（推荐 Node 22 / 24 LTS）和 `npm`。所有依赖、配置、SQLite 索引和本地 GGUF 模型都锁在 `.qmd/` 目录里，不会碰你的全局环境。可选向量检索支持 macOS（x64 / arm64）、Linux 和 Windows **x64**（上游 `sqlite-vec@0.1.9` 暂未提供 Windows ARM64 原生向量扩展）；仓库必须放在本地磁盘，不支持 UNC 网络共享路径。当前 CI 在 Linux 与 Windows 上验证了 QMD 安装、索引与 BM25 检索，macOS 已在本机实测；CI 不下载大模型，完整 GGUF 向量推理需按本机环境实测。
 - **下载来源与免模型模式边界**：`setup` 会从 Hugging Face 下载三套 GGUF 模型，连同依赖一共约占 **3 GB** 空间，执行前要确认本机能连上 Hugging Face。如果只想先用亚秒级的 BM25 关键词检索、暂时不下模型，可以跑 `python3 scripts/wiki_qmd.py setup --skip-pull --skip-embed`——注意这是**当次安装选项**而非持久免模型模式，后续仅做 BM25 同步时要显式运行 `python3 scripts/wiki_qmd.py sync --no-embed`（直接跑 `sync` 仍会尝试向量嵌入）。另外，`vsearch` 首次冷启动需要加载本地模型，纯 CPU 环境下大概要等 **50–60 秒**。
-- **默认检索范围**：不用起后台常驻进程。默认只搜 `wiki` 集合（已排除 `index.md` 和 `log.md`）；`-c raw` 仅索引顶层 `01-raw/*.md`（不含 PDF），`-c all` 合并搜索两者。
+- **默认检索范围**：不用起后台常驻进程。默认只搜 `wiki` 集合（已排除 `index.md` 和 `log.md`）；`-c raw` 覆盖顶层 `01-raw/*.md` 及 `01-raw/YYYY/*.md`、`01-raw/YYYY/MM/*.md`（不含 PDF，排除 `01-raw/assets/` 与非法子目录），`-c all` 合并搜索两者。已安装 `.qmd/` 的老仓库升级后若触发 `stale_config`，运行一次 `python3 scripts/wiki_qmd.py sync`（仅用 BM25 时加 `--no-embed`）即可刷新配置。
 
 ```bash
 # 1. 初始化项目隔离安装并构建向量索引
@@ -385,7 +385,7 @@ Remove-Item -LiteralPath '.qmd' -Recurse -Force
    - 迁入 `02-wiki/log.md`：保留原有时间顺序，把日志中所有原文路径（`- Raw:` 行、`ingest` 标题行与 `no material:` 之后）的前缀从 `raw/` 更新为 `01-raw/`；
    - 迁入 `02-wiki/index.md`：按新框架固定顺序将五个二级标题及所属条目重排为 `## 综述`、`## 概念`、`## 实体`、`## 比较`、`## 来源`。
 4. **更新客户端设置**：在 Obsidian 中把附件路径改为 `01-raw/assets/images`，在 Web Clipper 中把保存位置改为 `00-inbox`，若使用关系图谱或 Galaxy View，同步更新 `path:` 分组。
-5. **验收并重建 QMD**：运行 `python3 scripts/verify_wiki.py` 确认 `fail=0`，再核对顶层 `01-raw/` 原稿数与 manifest 条目数一致、五类页面总数与旧库一致（空骨架本身也能 `fail=0`，通过校验不代表内容已全部迁入）；如启用了 QMD，在新 Vault 中运行 `python3 scripts/wiki_qmd.py setup` 重建索引。确认一切无误后再清理旧备份。
+5. **验收并重建 QMD**：运行 `python3 scripts/verify_wiki.py` 确认 `fail=0`，再核对 `01-raw/` 归档原稿数与 manifest 条目数一致、五类页面总数与旧库一致（空骨架本身也能 `fail=0`，通过校验不代表内容已全部迁入）；如启用了 QMD，在新 Vault 中运行 `python3 scripts/wiki_qmd.py setup` 重建索引。确认一切无误后再清理旧备份。
 
 </details>
 

@@ -10,15 +10,15 @@ Report-only; never modifies files. Exit code is always 0. Sweeps:
    CJK, 15+ for non-CJK) verified verbatim against referenced 01-raw/*.md files.
 2. Evidence errors — missing/empty sources (skipped when sources is empty on
    type='overview', or when sources is missing/empty/malformed on
-   status='archived'; structural validity including flat 01-raw/ layout is
-   enforced by verify_wiki.py), unresolvable source paths, or source paths
-   escaping 01-raw/.
+   status='archived'; structural validity including 01-raw/ top-level and
+   YYYY/ or YYYY/MM/ time-bucket layout is enforced by verify_wiki.py),
+   unresolvable source paths, or source paths escaping 01-raw/.
 3. PDF manual review — referenced 01-raw/*.pdf files requiring human review
    (still reported even on status='archived' pages).
 4. Unreferenced raw files — 01-raw/**/*.md and 01-raw/**/*.pdf (recursively
-   scanned, excluding 01-raw/assets/) not referenced by any wiki page and not
-   marked no_material in the current manifest (falling back to log.md only for
-   paths not covered by the manifest).
+   scanned via iter_raw_files, excluding 01-raw/assets/ and dot-prefixed entries)
+   not referenced by any wiki page and not marked no_material in the current
+   manifest (falling back to log.md only for paths not covered by the manifest).
 """
 
 from __future__ import annotations
@@ -38,13 +38,13 @@ from wiki_common import (  # noqa: E402
     LOG_NO_MATERIAL_RE,
     LOG_REL_PATH,
     RAW_ALLOWED_EXTENSIONS,
-    RAW_ASSETS_DIR,
     RAW_DIR,
     RAW_PREFIX,
     SKIP_WIKI_FILES,
     WIKI_DIR,
     configure_stdio,
     find_repo_root,
+    iter_raw_files,
     iter_wiki_content_pages,
     load_manifest,
     parse_yaml_frontmatter,
@@ -368,18 +368,19 @@ def referenced_raws(root: Path) -> set[Path]:
 
 
 def unreferenced_raws(root: Path) -> list[str]:
-    """Return 01-raw/*.md and 01-raw/*.pdf paths (excluding 01-raw/assets/) not cited or disposed."""
-    raw_dir = root / RAW_DIR
-    if not raw_dir.is_dir():
-        return []
-    assets_dir = (root / RAW_ASSETS_DIR).resolve()
+    """Return 01-raw/**/*.md and 01-raw/**/*.pdf paths not cited or disposed.
+
+    Reuses iter_raw_files(root) (skipping 01-raw/assets/, dot-prefixed entries, and symlinks).
+    """
+    valid_files, invalid_files = iter_raw_files(root)
     referenced, disposed = referenced_raws(root), no_material_paths(root)
     missing: list[str] = []
-    for path in sorted(raw_dir.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in RAW_ALLOWED_EXTENSIONS:
+    for path in sorted(valid_files + invalid_files):
+        if path.is_symlink() or not path.is_file():
             continue
-        resolved = path.resolve()
-        if resolved.is_relative_to(assets_dir):
+        try:
+            resolved = path.resolve()
+        except (OSError, RuntimeError):
             continue
         rel = path.relative_to(root).as_posix()
         if resolved not in referenced and rel not in disposed:

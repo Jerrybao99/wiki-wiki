@@ -16,7 +16,10 @@ from wiki_common import (  # noqa: E402
     REQUIRED_DIRS,
     TYPE_TO_DIR,
     WIKI_DIR,
+    has_raw_symlink_component,
     is_valid_iso_date,
+    is_valid_raw_source_path,
+    iter_raw_files,
     parse_yaml_frontmatter,
     sha256_file,
     split_frontmatter,
@@ -240,6 +243,136 @@ Normal paragraph with 42K stars.
             configure_stdio()
             print("中文—✓")
         self.assertEqual(buf.getvalue(), "中文—✓\n")
+
+    def test_is_valid_raw_source_path(self):
+        valid_paths = (
+            "01-raw/top.md",
+            "01-raw/paper.PDF",
+            "01-raw/2026/year.md",
+            "01-raw/2026/01/jan.md",
+            "01-raw/2026/12/dec.pdf",
+        )
+        for path in valid_paths:
+            with self.subTest(valid=path):
+                self.assertTrue(is_valid_raw_source_path(path))
+
+        invalid_paths = (
+            None,
+            "02-wiki/a.md",
+            "01-raw/./x.md",
+            "01-raw//x.md",
+            "01-raw\\x.md",
+            "01-raw/2026\\x.md",
+            "01-raw/x.md\x00",
+            "01-raw/x.md\n",
+            "01-raw/2026\n/x.md",
+            "01-raw/2026/12\n/x.md",
+            "01-raw/\uff12\uff10\uff12\uff16/x.md",
+            "01-raw/2026/\uff10\uff11/x.md",
+            "01-raw/2026/00/x.md",
+            "01-raw/2026/13/x.md",
+            "01-raw/2026/1/x.md",
+            "01-raw/26/x.md",
+            "01-raw/2026/01/sub/x.md",
+            "01-raw/.hidden.md",
+            "01-raw/2026/.hidden.md",
+            "01-raw/.md",
+            "01-raw/assets/x.md",
+            "01-raw/assets/images/x.png",
+            "01-raw/references/x.md",
+            "01-raw/x.txt",
+            "01-raw/../x.md",
+            "01-raw/2026/../x.md",
+        )
+        for path in invalid_paths:
+            with self.subTest(invalid=path):
+                self.assertFalse(is_valid_raw_source_path(path))  # type: ignore[arg-type]
+
+    def test_iter_raw_files_skips_assets_and_hidden_but_reports_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(iter_raw_files(root), ([], []))
+
+            files = (
+                "01-raw/top.md",
+                "01-raw/2026/year.md",
+                "01-raw/2026/05/month.pdf",
+                "01-raw/assets/ignored.md",
+                "01-raw/.trash/ignored.md",
+                "01-raw/.hidden.md",
+                "01-raw/references/bad.md",
+                "01-raw/2026/13/bad-month.md",
+                "01-raw/2026/05/notes.txt",
+            )
+            for rel in files:
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("content\n", encoding="utf-8")
+
+            if sys.platform != "win32":
+                sym = root / "01-raw" / "sym.md"
+                sym.symlink_to(root / "01-raw" / "top.md")
+
+            valid, invalid = iter_raw_files(root)
+            self.assertEqual(
+                [p.relative_to(root).as_posix() for p in valid],
+                [
+                    "01-raw/2026/05/month.pdf",
+                    "01-raw/2026/year.md",
+                    "01-raw/top.md",
+                ],
+            )
+            expected_invalid = [
+                "01-raw/2026/13/bad-month.md",
+                "01-raw/references/bad.md",
+            ]
+            if sys.platform != "win32":
+                expected_invalid.append("01-raw/sym.md")
+            self.assertEqual(
+                [p.relative_to(root).as_posix() for p in invalid],
+                sorted(expected_invalid),
+            )
+
+    @unittest.skipIf(sys.platform == "win32", "symlinks require elevated privileges on Windows")
+    def test_has_raw_symlink_component_and_iter_raw_dir_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "01-raw" / "assets"
+            assets.mkdir(parents=True)
+            secret = assets / "secret.md"
+            secret.write_text("secret\n", encoding="utf-8")
+
+            # Symlinked year-bucket dir pointing to assets/
+            year_link = root / "01-raw" / "2026"
+            year_link.symlink_to(assets)
+            # Symlinked file inside 01-raw/
+            file_link = root / "01-raw" / "link.md"
+            file_link.symlink_to(secret)
+            # Normal file
+            normal = root / "01-raw" / "normal.md"
+            normal.write_text("ok\n", encoding="utf-8")
+
+            self.assertTrue(has_raw_symlink_component(root, "01-raw/2026/secret.md"))
+            self.assertTrue(has_raw_symlink_component(root, "01-raw/link.md"))
+            self.assertFalse(has_raw_symlink_component(root, "01-raw/normal.md"))
+
+            valid, invalid = iter_raw_files(root)
+            self.assertEqual([p.relative_to(root).as_posix() for p in valid], ["01-raw/normal.md"])
+            self.assertEqual(
+                [p.relative_to(root).as_posix() for p in invalid],
+                ["01-raw/2026", "01-raw/link.md"],
+            )
+
+        with tempfile.TemporaryDirectory() as tmp2:
+            root2 = Path(tmp2)
+            ext = root2 / "ext_raw"
+            ext.mkdir()
+            (ext / "a.md").write_text("x\n", encoding="utf-8")
+            (root2 / "01-raw").symlink_to(ext)
+            self.assertTrue(has_raw_symlink_component(root2, "01-raw/a.md"))
+            valid2, invalid2 = iter_raw_files(root2)
+            self.assertEqual(valid2, [])
+            self.assertEqual([p.relative_to(root2).as_posix() for p in invalid2], ["01-raw"])
 
 
 if __name__ == "__main__":

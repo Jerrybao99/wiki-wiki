@@ -19,7 +19,7 @@
 
 ### Folder Roles and Five Wiki Page Types
 
-`01-raw/` stays flat (`YYYY-MM-DD-slug.md/.pdf`) with no topic subfolders. You never waste time deciding where an article belongs, and moving topics around later never breaks source paths or manifest hashes.
+`01-raw/` stays free of topic subfolders (including `references`, etc.), with originals flat at the top level (`YYYY-MM-DD-slug.md/.pdf`) by default. For large collections (e.g., 1,000+ files) or by convention, you may optionally bucket new originals by the date in their archive filename under `01-raw/YYYY/` or `01-raw/YYYY/MM/`. Flat and time-bucketed files can coexist with zero migration; filenames must remain globally unique (case-insensitive), and once logged in `.manifest.json` a file must not be moved across buckets or back to the top level.
 
 Organization happens inside `02-wiki/`, split into five page types backed by tags, `index.md`, `log.md`, and per-page `summary` fields:
 
@@ -35,7 +35,7 @@ Organization happens inside `02-wiki/`, split into five page types backed by tag
 
 To keep original sources intact and every synthesized claim traceable, the repository builds in four safeguards:
 
-- **Read-only raw convention with SHA256 detection**: Top-level `01-raw/*.md` and `01-raw/*.pdf` files are hashed into `.manifest.json` at archival time. Running `verify_wiki.py` recomputes SHA256 to detect unexpected edits (this is verification-time detection, not an OS-level write lock; image attachments under `01-raw/assets/images/` are archived separately without per-file hashing).
+- **Read-only raw convention with SHA256 detection**: Archived `*.md` and `*.pdf` originals under `01-raw/` (top-level or optional `YYYY/` / `YYYY/MM/` time buckets) are hashed into `.manifest.json` at archival time. Running `verify_wiki.py` recomputes SHA256 to detect unexpected edits (this is verification-time detection, not an OS-level write lock; image attachments under `01-raw/assets/images/` are archived separately without per-file hashing).
 - **Human review gate**: Any `02-wiki/` page created or updated by AI must have `reviewed: false`. Only you flip it to `true` after reviewing it in [review-board.base](review-board.base).
 - **Contradictions preserved, never silently overwritten**: Conflicting claims are placed side by side inside `> [!contradiction]` callouts and tagged with `"矛盾"`. Superseded conclusions stay in place under `> **Status: Outdated (YYYY-MM-DD)**` or `> **Status: Disputed**`.
 - **Zero-dependency Python checks**: Three standard-library scripts guard structure (`verify_wiki.py`), factual candidates (`check_evidence.py`), and mechanical Markdown style (`check_style.py`). Ingest runs structure and evidence checks; lint runs all three (see [Local Verification and Troubleshooting](#local-verification-and-troubleshooting)).
@@ -176,7 +176,7 @@ All three verification scripts use Python 3.10+ standard library only and accept
 # First-time setup: initialize missing local tracking files (without overwriting) and validate
 python3 scripts/verify_wiki.py --init
 
-# Structural authority: validates skeleton, frontmatter, links/embeds, SHA256 on top-level
+# Structural authority: validates skeleton, frontmatter, links/embeds, SHA256 on archived
 # raw files, unique filenames, aliases, index/log sync (exit code 1 on FAIL; must be 0 FAIL)
 python3 scripts/verify_wiki.py
 
@@ -291,7 +291,7 @@ Once your wiki grows large enough that `index.md` and keyword search miss paraph
 
 - **Environment & platform scope**: Requires **Node.js ≥ 22** (Node 22 / 24 LTS recommended) and `npm`. All dependencies, SQLite indices, config, and GGUF models stay isolated inside `.qmd/`. Vector search supports macOS (x64 / arm64), Linux, and Windows **x64** (upstream `sqlite-vec@0.1.9` does not ship Windows ARM64 prebuilts); the repo must live on a local disk (no UNC network paths). CI validates QMD setup, indexing, and BM25 search on Linux and Windows (with macOS verified locally) without downloading GGUF models, so full local vector inference depends on your local machine.
 - **Downloads & BM25-only boundary**: `setup` downloads three GGUF models from Hugging Face (~**3 GB** total including dependencies). To try sub-second BM25 keyword search without downloading models, run `python3 scripts/wiki_qmd.py setup --skip-pull --skip-embed`—note that this is a **per-command setup flag**, not a persistent no-model mode, so subsequent BM25-only syncs should run `python3 scripts/wiki_qmd.py sync --no-embed`. On CPU-only machines, `vsearch` cold start takes roughly **50–60 seconds** while loading models.
-- **Default search scope**: No background daemon required. Searches the `wiki` collection by default (`index.md` and `log.md` excluded). Pass `-c raw` to search archived top-level `01-raw/*.md` files only (PDFs are not indexed), or `-c all` for both.
+- **Default search scope**: No background daemon required. Searches the `wiki` collection by default (`index.md` and `log.md` excluded). Pass `-c raw` to search archived `01-raw/*.md`, `01-raw/YYYY/*.md`, and `01-raw/YYYY/MM/*.md` files (PDFs are not indexed; `01-raw/assets/` and invalid subfolders are excluded), or `-c all` for both. After upgrading an existing vault with `.qmd/`, run `python3 scripts/wiki_qmd.py sync` (or `sync --no-embed` for BM25-only) once if `stale_config` is reported.
 
 ```bash
 # 1. Install isolated QMD and build vector index
@@ -397,7 +397,7 @@ If you have an older unnumbered-folder vault (`inbox / raw / wiki / outputs`) or
    - Migrate `02-wiki/log.md`: keep chronological order and update every raw path prefix (in `- Raw:` lines, `ingest` headings, and after `no material:`) from `raw/` to `01-raw/`;
    - Migrate `02-wiki/index.md`: reorder the five H2 sections and their entries to match the required order (`## 综述`, `## 概念`, `## 实体`, `## 比较`, `## 来源`).
 4. **Update app settings**: Point Obsidian's attachment folder to `01-raw/assets/images`, Web Clipper to `00-inbox`, and update any Graph / Galaxy View `path:` filters.
-5. **Verify and rebuild QMD**: Run `python3 scripts/verify_wiki.py` until `fail=0`, then confirm the top-level `01-raw/` file count matches the manifest entry count and the total page count across the five wiki subfolders matches the old vault (an empty skeleton also passes with `fail=0`, so passing verification alone does not confirm all content was migrated); if using QMD, run `python3 scripts/wiki_qmd.py setup` in the new vault. Only remove the old backup after verifying everything.
+5. **Verify and rebuild QMD**: Run `python3 scripts/verify_wiki.py` until `fail=0`, then confirm the archived `01-raw/` file count matches the manifest entry count and the total page count across the five wiki subfolders matches the old vault (an empty skeleton also passes with `fail=0`, so passing verification alone does not confirm all content was migrated); if using QMD, run `python3 scripts/wiki_qmd.py setup` in the new vault. Only remove the old backup after verifying everything.
 
 </details>
 

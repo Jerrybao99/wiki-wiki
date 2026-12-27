@@ -21,7 +21,6 @@ from wiki_common import (
     LOG_RAW_LINE_RE,
     LOG_REL_PATH,
     MANIFEST_STATUSES,
-    RAW_ALLOWED_EXTENSIONS,
     RAW_DIR,
     RAW_PREFIX,
     SHA256_RE,
@@ -29,9 +28,11 @@ from wiki_common import (
     TYPE_TO_INDEX_SECTION,
     WIKI_DIR,
     WIKILINK_OR_EMBED_RE,
+    has_raw_symlink_component,
     is_ignored_vault_path,
     is_valid_iso_date,
-    iter_raw_top_files,
+    is_valid_raw_source_path,
+    iter_raw_files,
     load_manifest,
     sha256_file,
     strip_fences,
@@ -290,11 +291,23 @@ def check_manifest_and_log(root: Path) -> list[CheckResult]:
         return [CheckResult("manifest", "FAIL", err or "manifest load failed")]
 
     raw_root = (root / RAW_DIR).resolve()
-    raw_files = {p.relative_to(root).as_posix() for p in iter_raw_top_files(root)}
-    problems: list[str] = []
+    scan_errors: list[str] = []
+    valid_raw_paths, invalid_raw_paths = iter_raw_files(root, errors=scan_errors)
+    raw_files = {p.relative_to(root).as_posix() for p in valid_raw_paths}
+    problems: list[str] = list(scan_errors)
     seen_paths: set[str] = set()
     seen_hashes: dict[str, str] = {}
     logged_required: list[tuple[str, str]] = []
+
+    for inv_path in invalid_raw_paths:
+        rel = inv_path.relative_to(root).as_posix()
+        if inv_path.is_symlink():
+            problems.append(f"symlink is forbidden under {RAW_PREFIX}: {rel}")
+        else:
+            problems.append(
+                f"invalid raw file path {rel}: only {RAW_PREFIX}<file>, {RAW_PREFIX}YYYY/<file>, "
+                f"or {RAW_PREFIX}YYYY/MM/<file> (.md/.pdf) are allowed (no topic subdirectories)"
+            )
 
     for idx, entry in enumerate(manifest):
         if not isinstance(entry, dict):
@@ -304,8 +317,15 @@ def check_manifest_and_log(root: Path) -> list[CheckResult]:
         if not isinstance(src, str) or not src.startswith(RAW_PREFIX):
             problems.append(f"entry {idx}: invalid source_path {src!r}")
             continue
-        if len(Path(src).parts) != 2 or Path(src).suffix.lower() not in RAW_ALLOWED_EXTENSIONS:
-            problems.append(f"{src}: manifest only tracks top-level {RAW_PREFIX}*.md and {RAW_PREFIX}*.pdf")
+        if not is_valid_raw_source_path(src):
+            problems.append(
+                f"{src}: manifest only tracks {RAW_PREFIX}<file>, {RAW_PREFIX}YYYY/<file>, "
+                f"or {RAW_PREFIX}YYYY/MM/<file> (.md/.pdf)"
+            )
+            continue
+        if has_raw_symlink_component(root, src):
+            problems.append(f"{src}: symlink is forbidden under {RAW_PREFIX}")
+            continue
         if src in seen_paths:
             problems.append(f"duplicate source_path in manifest: {src}")
         seen_paths.add(src)
@@ -325,6 +345,15 @@ def check_manifest_and_log(root: Path) -> list[CheckResult]:
             seen_hashes[digest] = src
             if sha256_file(target) != digest:
                 problems.append(f"{src}: SHA256 mismatch (file modified after archival)")
+
+    basename_owners: dict[str, list[str]] = {}
+    for rel in sorted(raw_files | seen_paths):
+        basename_owners.setdefault(rel.rsplit("/", 1)[-1].lower(), []).append(rel)
+    for key, paths in sorted(basename_owners.items()):
+        if len(paths) > 1:
+            problems.append(
+                f"duplicate raw basename (case-insensitive) {key!r}: {', '.join(paths)}"
+            )
 
     for orphan_raw in sorted(raw_files - seen_paths):
         problems.append(f"{RAW_PREFIX} file not registered in manifest: {orphan_raw}")

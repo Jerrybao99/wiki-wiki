@@ -13,7 +13,6 @@ from wiki_common import (
     CONTRADICTION_TAG,
     PAGE_STATUSES,
     PAGE_TYPES,
-    RAW_ALLOWED_EXTENSIONS,
     RAW_DIR,
     RAW_PREFIX,
     REQUIRED_DIRS,
@@ -22,7 +21,9 @@ from wiki_common import (
     TYPE_TO_DIR,
     WIKI_DIR,
     WIKILINK_FULL_RE,
+    has_raw_symlink_component,
     is_valid_iso_date,
+    is_valid_raw_source_path,
     iter_wiki_content_pages,
     parse_yaml_frontmatter,
     split_frontmatter,
@@ -108,10 +109,14 @@ def _validate_page_sources(
         if not src.startswith(RAW_PREFIX):
             fails.append(f"{page.rel_path}: source must start with {RAW_PREFIX}: {src!r}")
             continue
-        if len(Path(src).parts) != 2 or Path(src).suffix.lower() not in RAW_ALLOWED_EXTENSIONS:
+        if not is_valid_raw_source_path(src):
             fails.append(
-                f"{page.rel_path}: source must be a top-level {RAW_PREFIX}*.md or {RAW_PREFIX}*.pdf: {src!r}"
+                f"{page.rel_path}: source must be {RAW_PREFIX}<file>, "
+                f"{RAW_PREFIX}YYYY/<file>, or {RAW_PREFIX}YYYY/MM/<file> (.md/.pdf): {src!r}"
             )
+            continue
+        if has_raw_symlink_component(root, src):
+            fails.append(f"{page.rel_path}: symlink is forbidden under {RAW_PREFIX}: {src!r}")
             continue
         target = (root / src).resolve()
         if not target.is_relative_to(raw_root):

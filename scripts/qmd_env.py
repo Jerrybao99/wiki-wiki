@@ -23,7 +23,7 @@ from wiki_common import RAW_DIR, TYPE_TO_DIR, WIKI_DIR, find_repo_root  # noqa: 
 QMD_PACKAGE_SPEC = "@tobilu/qmd@2.9.0"
 MIN_NODE_MAJOR = 22
 INDEX_NAME = "index"
-RAW_PATTERN = "*.md"
+RAW_PATTERN = "{*.[mM][dD],[0-9][0-9][0-9][0-9]/*.[mM][dD],[0-9][0-9][0-9][0-9]/{0[1-9],1[0-2]}/*.[mM][dD]}"
 ALLOWED_COLLECTIONS: tuple[str, ...] = ("wiki", "raw", "all")
 EMBED_LOCK_BUSY_MESSAGE = "Another embed process is already running. Skipping."
 EMBED_MODEL_URI = "hf:Qwen/Qwen3-Embedding-0.6B-GGUF/Qwen3-Embedding-0.6B-Q8_0.gguf"

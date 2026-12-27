@@ -79,11 +79,32 @@ class QmdEnvUnitTest(unittest.TestCase):
         self.assertIn(qmd_env.EMBED_MODEL_URI, yml)
         self.assertIn("Qwen3-Embedding-0.6B-Q8_0.gguf", yml)
         self.assertIn(expected_glob, yml)
-        self.assertIn('pattern: "*.md"', yml)
+        self.assertIn(f"pattern: {json.dumps(qmd_env.RAW_PATTERN)}", yml)
         self.assertIn("includeByDefault: false", yml)
         self.assertIn(json.dumps(str((self.root / WIKI_DIR).resolve()), ensure_ascii=False), yml)
         self.assertIn(json.dumps(str((self.root / RAW_DIR).resolve()), ensure_ascii=False), yml)
         self.assertTrue(qmd_env.index_yml_matches(yml, qmd_env.expected_snapshot(self.root)))
+
+    def test_raw_pattern_upgrade_marks_legacy_index_stale(self):
+        expected_raw = "{*.[mM][dD],[0-9][0-9][0-9][0-9]/*.[mM][dD],[0-9][0-9][0-9][0-9]/{0[1-9],1[0-2]}/*.[mM][dD]}"
+        self.assertEqual(qmd_env.RAW_PATTERN, expected_raw)
+
+        snap = qmd_env.expected_snapshot(self.root)
+        yml = qmd_env.render_index_yml(self.root)
+        self.assertTrue(qmd_env.index_yml_matches(yml, snap))
+
+        legacy_yml = yml.replace(json.dumps(expected_raw), '"*.md"')
+        self.assertNotEqual(legacy_yml, yml)
+        self.assertFalse(qmd_env.index_yml_matches(legacy_yml, snap))
+
+        paths = qmd_env.qmd_paths(self.root)
+        fake_node = _make_executable(self.root / "fake-node", "#!/bin/sh\n")
+        _make_executable(paths.qmd_bin, "#!/bin/sh\n")
+        qmd_env.write_runtime(paths, str(fake_node), "24.0.0", "137")
+        paths.config_yml.parent.mkdir(parents=True, exist_ok=True)
+        paths.config_yml.write_text(legacy_yml, encoding="utf-8")
+        st = qmd_env.inspect_state(self.root, probe_node_fn=lambda _: ("24.0.0", 24, "137"))
+        self.assertEqual(st.state, qmd_env.InstallState.STALE_CONFIG)
 
     def test_windows_paths_yaml_roundtrip_and_bom_tolerance(self):
         for win_root in (

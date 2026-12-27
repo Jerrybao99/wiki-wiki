@@ -39,7 +39,7 @@ from wiki_common import (  # noqa: E402
     REQUIRED_DIRS,
     configure_stdio,
     find_repo_root,
-    iter_raw_top_files,
+    iter_raw_files,
     python_cmd,
 )
 
@@ -168,15 +168,25 @@ def main(argv: list[str] | None = None) -> int:
         missing_ledgers = [p for p in LOCAL_LEDGER_TEMPLATES if not (root / p).is_file()]
         if missing_ledgers:
             hint_cmd = _format_init_hint(root, args.root)
-            raw_files = iter_raw_top_files(root)
-            if MANIFEST_REL_PATH in missing_ledgers and raw_files:
-                print(
-                    f"Hint: {MANIFEST_REL_PATH} is missing but {RAW_DIR}/ already holds "
-                    f"{len(raw_files)} archived file(s). Restore the original manifest from your "
-                    "backup or other device; do not recreate it with --init, which only writes an "
-                    "empty list.",
-                    file=sys.stderr,
-                )
+            scan_errors: list[str] = []
+            raw_valid, raw_invalid = iter_raw_files(root, errors=scan_errors)
+            raw_count = len(raw_valid) + len(raw_invalid)
+            if MANIFEST_REL_PATH in missing_ledgers and (scan_errors or raw_count):
+                if scan_errors:
+                    print(
+                        f"Hint: {MANIFEST_REL_PATH} is missing and {RAW_DIR}/ scan was incomplete "
+                        f"({'; '.join(scan_errors)}). Fix permissions or filesystem errors first "
+                        "and restore the original manifest; do not overwrite it with --init.",
+                        file=sys.stderr,
+                    )
+                else:
+                    print(
+                        f"Hint: {MANIFEST_REL_PATH} is missing but {RAW_DIR}/ already holds "
+                        f"{raw_count} archived file(s). Restore the original manifest from your "
+                        "backup or other device; do not recreate it with --init, which only writes an "
+                        "empty list.",
+                        file=sys.stderr,
+                    )
                 other_missing = [p for p in missing_ledgers if p != MANIFEST_REL_PATH]
                 if other_missing:
                     print(

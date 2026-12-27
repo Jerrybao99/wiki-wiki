@@ -466,7 +466,7 @@ class CoreEvidenceBehaviorTest(EvidenceTestCase):
         self.assertIn("1 PDF manual review item(s)", res.stdout)
 
     def test_nested_raw_markdown_is_tolerated_by_evidence_checker(self):
-        """check_evidence tolerates nested 01-raw/sub/*.md while verify_wiki enforces flat layout."""
+        """check_evidence tolerates nested 01-raw/sub/*.md while verify_wiki enforces top-level or YYYY/ / YYYY/MM/ layout."""
         self.write_raw("sub/2026-12-23-nested.md", "Nested value 12,345.\n")
         self.write_wiki(
             "02-concepts/nested_ref.md",
@@ -481,6 +481,57 @@ class CoreEvidenceBehaviorTest(EvidenceTestCase):
         self.assertNotIn("- 12,345", res.stdout)
         self.assertIn("1 fidelity suspect(s)", res.stdout)
         self.assertIn("0 evidence error(s)", res.stdout)
+
+    def test_bucketed_raw_referenced_and_unreferenced_detection(self):
+        self.write_raw("2026/cited.md", "Bucketed metric 54,321.\n")
+        self.write_raw("2026/05/cited.pdf", b"%PDF-1.4\n\xff\xfe")
+        self.write_raw("2026/05/orphan.pdf", b"%PDF-1.4\n\xff\xfeorphan")
+        self.write_wiki(
+            "02-concepts/bucket_md.md",
+            make_page(
+                "Verified 54,321. Missing 11,111.",
+                sources='["01-raw/2026/cited.md"]',
+            ),
+        )
+        self.write_wiki(
+            "05-sources/bucket_pdf.md",
+            make_page(
+                "Bucket PDF summary 42K.",
+                page_type="source",
+                sources='["01-raw/2026/05/cited.pdf"]',
+            ),
+        )
+        res = run_checker(self.root)
+        self.assertEqual(res.returncode, 0)
+        self.assertNotIn("- 54,321", res.stdout)
+        self.assertIn("- 11,111", res.stdout)
+        self.assertIn("- 01-raw/2026/05/cited.pdf", res.stdout)
+        unref = res.stdout.split("## Unreferenced raw files", 1)[1]
+        self.assertNotIn("01-raw/2026/cited.md", unref)
+        self.assertNotIn("01-raw/2026/05/cited.pdf", unref)
+        self.assertIn("- 01-raw/2026/05/orphan.pdf", unref)
+
+    def test_hidden_trash_dir_in_raw_is_skipped(self):
+        self.write_raw(".trash/deleted.md", "Should be skipped.\n")
+        self.write_raw(".hidden.md", "Also skipped.\n")
+        res = run_checker(self.root)
+        self.assertEqual(res.returncode, 0)
+        unref = res.stdout.split("## Unreferenced raw files", 1)[1]
+        self.assertNotIn("deleted.md", unref)
+        self.assertNotIn(".hidden.md", unref)
+
+    @unittest.skipIf(sys.platform == "win32", "symlinks require elevated privileges on Windows")
+    def test_symlinks_and_symlink_loops_in_raw_do_not_crash_or_misreport(self):
+        self.write_raw("topic/orphan.md", "Normal misplaced raw.\n")
+        (self.root / "01-raw" / "2026").symlink_to(self.root / "01-raw" / "assets")
+        loop_link = self.root / "01-raw" / "loop.md"
+        loop_link.symlink_to(loop_link)
+        res = run_checker(self.root)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        unref = res.stdout.split("## Unreferenced raw files", 1)[1]
+        self.assertIn("- 01-raw/topic/orphan.md", unref)
+        self.assertNotIn("01-raw/2026", unref)
+        self.assertNotIn("01-raw/loop.md", unref)
 
 
 if __name__ == "__main__":

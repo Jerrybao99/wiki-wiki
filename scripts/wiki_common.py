@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -49,6 +50,8 @@ __all__ = [
     "REQUIRED_FILES",
     "ISO_DATE_RE",
     "SHA256_RE",
+    "RAW_YEAR_RE",
+    "RAW_MONTH_RE",
     "LOG_HEADING_RE",
     "LOG_ANY_DATED_HEADING_RE",
     "LOG_NO_MATERIAL_RE",
@@ -67,10 +70,12 @@ __all__ = [
     "configure_stdio",
     "python_cmd",
     "is_ignored_vault_path",
+    "is_valid_raw_source_path",
+    "has_raw_symlink_component",
     "is_valid_iso_date",
     "sha256_file",
     "iter_wiki_content_pages",
-    "iter_raw_top_files",
+    "iter_raw_files",
     "load_manifest",
     "fence_opener",
     "is_fence_closer",
@@ -169,6 +174,8 @@ REQUIRED_FILES: tuple[str, ...] = (
 
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+RAW_YEAR_RE = re.compile(r"[0-9]{4}")
+RAW_MONTH_RE = re.compile(r"(?:0[1-9]|1[0-2])")
 
 LOG_HEADING_RE = re.compile(
     r"^## \[(\d{4}-\d{2}-\d{2})\]\s+(ingest|query|lint|migrate|output)\s*\|\s*(.+)$"
@@ -257,16 +264,100 @@ def iter_wiki_content_pages(root: Path) -> list[Path]:
     return pages
 
 
-def iter_raw_top_files(root: Path) -> list[Path]:
-    """Return sorted top-level 01-raw/*.md and 01-raw/*.pdf files (excluding 01-raw/assets/)."""
+def is_valid_raw_source_path(src: str) -> bool:
+    """Validate strict POSIX 01-raw/ source path: flat, YYYY/, or YYYY/MM/ (.md/.pdf)."""
+    if not isinstance(src, str) or not src.startswith(RAW_PREFIX):
+        return False
+    if "\\" in src or "\x00" in src:
+        return False
+    parts = src.split("/")
+    if any(not part or part in (".", "..") or part.startswith(".") for part in parts):
+        return False
+    if len(parts) == 2:
+        pass
+    elif len(parts) == 3:
+        if RAW_YEAR_RE.fullmatch(parts[1]) is None:
+            return False
+    elif len(parts) == 4:
+        if RAW_YEAR_RE.fullmatch(parts[1]) is None or RAW_MONTH_RE.fullmatch(parts[2]) is None:
+            return False
+    else:
+        return False
+    filename = parts[-1]
+    dot_idx = filename.rfind(".")
+    return dot_idx > 0 and filename[dot_idx:].lower() in RAW_ALLOWED_EXTENSIONS
+
+
+def has_raw_symlink_component(root: Path, src: str) -> bool:
+    """Return True if 01-raw/ or any path segment along src is a symlink."""
     raw_dir = root / RAW_DIR
+    if raw_dir.is_symlink():
+        return True
+    if not isinstance(src, str) or not src.startswith(RAW_PREFIX):
+        return False
+    cur = raw_dir
+    for part in src[len(RAW_PREFIX) :].split("/"):
+        if not part:
+            break
+        cur = cur / part
+        if cur.is_symlink():
+            return True
+    return False
+
+
+def iter_raw_files(
+    root: Path, *, errors: list[str] | None = None
+) -> tuple[list[Path], list[Path]]:
+    """Recursively scan 01-raw/ for .md/.pdf files, skipping dot-entries and 01-raw/assets/.
+
+    Returns (valid_files, invalid_files), both sorted. Symlinked directories/files under
+    01-raw/ (and a symlinked 01-raw/ root) are reported in invalid_files without following.
+    Walk OSErrors are appended to errors when provided. Does not call is_ignored_vault_path
+    so disallowed topic directories such as 01-raw/references/ are still surfaced as invalid.
+    """
+    raw_dir = root / RAW_DIR
+    if raw_dir.is_symlink():
+        return [], [raw_dir]
     if not raw_dir.is_dir():
-        return []
-    return [
-        p
-        for p in sorted(raw_dir.iterdir())
-        if p.is_file() and p.suffix.lower() in RAW_ALLOWED_EXTENSIONS
-    ]
+        return [], []
+    valid_files: list[Path] = []
+    invalid_files: list[Path] = []
+
+    def _on_error(exc: OSError) -> None:
+        if errors is not None:
+            target = exc.filename or str(raw_dir)
+            errors.append(f"failed to scan {target}: {exc.strerror or exc}")
+
+    for dirpath, dirnames, filenames in os.walk(
+        raw_dir, followlinks=False, onerror=_on_error
+    ):
+        cur = Path(dirpath)
+        is_raw_root = cur == raw_dir
+        kept_dirs: list[str] = []
+        for d in sorted(dirnames):
+            if d.startswith(".") or (is_raw_root and d == "assets"):
+                continue
+            sub = cur / d
+            if sub.is_symlink():
+                invalid_files.append(sub)
+                continue
+            kept_dirs.append(d)
+        dirnames[:] = kept_dirs
+        for name in sorted(filenames):
+            if name.startswith("."):
+                continue
+            path = cur / name
+            if path.is_symlink():
+                invalid_files.append(path)
+                continue
+            if not path.is_file() or path.suffix.lower() not in RAW_ALLOWED_EXTENSIONS:
+                continue
+            rel_posix = path.relative_to(root).as_posix()
+            if is_valid_raw_source_path(rel_posix):
+                valid_files.append(path)
+            else:
+                invalid_files.append(path)
+    return sorted(valid_files), sorted(invalid_files)
 
 
 def load_manifest(root: Path) -> tuple[list[Any] | None, str | None]:

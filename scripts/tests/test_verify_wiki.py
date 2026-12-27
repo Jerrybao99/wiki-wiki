@@ -103,6 +103,7 @@ def add_raw_and_manifest(
     status: str = "ingested",
 ) -> str:
     raw_path = root / RAW_DIR / filename
+    raw_path.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(content, bytes):
         raw_path.write_bytes(content)
     else:
@@ -720,7 +721,7 @@ class VerifyWikiTest(unittest.TestCase):
         )
         res = run_verify(self.root)
         self.assertEqual(res.returncode, 1)
-        self.assertIn("source must be a top-level 01-raw/*.md or 01-raw/*.pdf", res.stdout)
+        self.assertIn("source must be 01-raw/<file>, 01-raw/YYYY/<file>, or 01-raw/YYYY/MM/<file> (.md/.pdf)", res.stdout)
         self.assertIn("dead link [[02-wiki/02-wiki/02-concepts/概念_目标]]", res.stdout)
 
     def test_init_creates_missing_ledgers_and_is_idempotent(self):
@@ -766,6 +767,219 @@ class VerifyWikiTest(unittest.TestCase):
         res = run_verify(self.root)
         self.assertEqual(res.returncode, 1)
         self.assertIn("no [!contradiction]", res.stdout)
+
+    def test_time_buckets_and_flat_coexist_pass(self):
+        top = add_raw_and_manifest(self.root, "2026-12-23-top.md", "Top\n", status="ingested")
+        yr = add_raw_and_manifest(self.root, "2026/2026-year.md", "Year\n", status="ingested")
+        ym = add_raw_and_manifest(self.root, "2026/12/2026-12-month.pdf", b"%PDF-1.4\n", status="ingested")
+        write_page(
+            self.root,
+            "01-overview",
+            "总览_分桶",
+            page_type="overview",
+            sources=json.dumps([top, yr, ym]),
+            body="覆盖顶层与分桶原文，参见 [[来源_分桶]]。\n",
+        )
+        write_page(
+            self.root,
+            "05-sources",
+            "来源_分桶",
+            page_type="source",
+            sources=json.dumps([yr]),
+            body="归档于 [[总览_分桶]]。\n",
+        )
+        (self.root / WIKI_DIR / "index.md").write_text(
+            "# Wiki 索引\n\n## 综述\n- [[总览_分桶]] — 核心摘要\n\n## 概念\n\n## 实体\n\n## 比较\n\n## 来源\n- [[来源_分桶]] — 核心摘要\n",
+            encoding="utf-8",
+        )
+        (self.root / WIKI_DIR / "log.md").write_text(
+            "# Wiki 操作日志\n\n## [2026-12-23] ingest | buckets\n"
+            f"- Raw: {top}\n- Raw: {yr}\n- Raw: {ym}\n",
+            encoding="utf-8",
+        )
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 0, res.stdout)
+        self.assertRegex(res.stdout.splitlines()[-1], r"warn=0 fail=0$")
+
+    def test_cross_bucket_duplicate_basename_case_insensitive_fails(self):
+        p1 = add_raw_and_manifest(self.root, "2026/Report.md", "First\n", status="ingested")
+        p2 = add_raw_and_manifest(self.root, "2026/01/report.md", "Second\n", status="ingested")
+        (self.root / WIKI_DIR / "log.md").write_text(
+            f"# Wiki 操作日志\n\n## [2026-12-23] ingest | dup\n- Raw: {p1}\n- Raw: {p2}\n",
+            encoding="utf-8",
+        )
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("duplicate raw basename (case-insensitive) 'report.md'", res.stdout)
+        self.assertIn(p1, res.stdout)
+        self.assertIn(p2, res.stdout)
+
+    def test_invalid_topic_dir_including_references_fails(self):
+        for rel in ("01-raw/ai/topic.md", "01-raw/references/ref.md"):
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("Disallowed\n", encoding="utf-8")
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("invalid raw file path 01-raw/ai/topic.md", res.stdout)
+        self.assertIn("invalid raw file path 01-raw/references/ref.md", res.stdout)
+        self.assertNotIn("file not registered in manifest: 01-raw/ai/topic.md", res.stdout)
+        self.assertNotIn("file not registered in manifest: 01-raw/references/ref.md", res.stdout)
+
+    def test_invalid_month_and_deep_nesting_fail(self):
+        for rel in (
+            "01-raw/2026/00/m00.md",
+            "01-raw/2026/13/m13.md",
+            "01-raw/2026/01/extra/deep.md",
+        ):
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("Bad bucket\n", encoding="utf-8")
+        manifest_path = self.root / RAW_DIR / ".manifest.json"
+        manifest_path.write_text(
+            json.dumps(
+                [
+                    {
+                        "source_path": "01-raw/2026/13/m13.md",
+                        "hash": "0" * 64,
+                        "status": "deferred",
+                    }
+                ]
+            ),
+            encoding="utf-8",
+        )
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("invalid raw file path 01-raw/2026/00/m00.md", res.stdout)
+        self.assertIn("invalid raw file path 01-raw/2026/13/m13.md", res.stdout)
+        self.assertIn("invalid raw file path 01-raw/2026/01/extra/deep.md", res.stdout)
+        self.assertIn("01-raw/2026/13/m13.md: manifest only tracks", res.stdout)
+
+    def test_hidden_raw_file_and_trash_dir_ignored(self):
+        (self.root / RAW_DIR / ".hidden.md").write_text("Hidden\n", encoding="utf-8")
+        trash_file = self.root / RAW_DIR / ".trash" / "old.md"
+        trash_file.parent.mkdir(parents=True, exist_ok=True)
+        trash_file.write_text("Trashed\n", encoding="utf-8")
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 0, res.stdout)
+        self.assertRegex(res.stdout.splitlines()[-1], r"warn=0 fail=0$")
+
+    def test_missing_manifest_with_bucketed_raw_hints_restore_not_init(self):
+        bucketed = self.root / RAW_DIR / "2026" / "2026-archived.md"
+        bucketed.parent.mkdir(parents=True, exist_ok=True)
+        bucketed.write_text("Archived.\n", encoding="utf-8")
+        (self.root / MANIFEST_REL_PATH).unlink()
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("Restore the original manifest", res.stderr)
+        self.assertNotIn("verify_wiki.py --init", res.stderr)
+
+    @unittest.skipIf(sys.platform == "win32", "symlinks require elevated privileges on Windows")
+    def test_raw_symlink_escape_rejected_and_forbidden_in_scan(self):
+        outside = self.root / "outside.md"
+        outside.write_text("Secret\n", encoding="utf-8")
+        sym = self.root / RAW_DIR / "escape.md"
+        sym.symlink_to(outside)
+        # Unreferenced symlink must also FAIL
+        res_scan = run_verify(self.root)
+        self.assertEqual(res_scan.returncode, 1)
+        self.assertIn("symlink is forbidden under 01-raw/: 01-raw/escape.md", res_scan.stdout)
+        # Referencing symlink in sources must FAIL with symlink forbidden message
+        write_page(
+            self.root,
+            "02-concepts",
+            "概念_越界",
+            sources='["01-raw/escape.md"]',
+            body="内容。\n",
+        )
+        (self.root / WIKI_DIR / "index.md").write_text(
+            "# Wiki 索引\n\n## 综述\n\n## 概念\n- [[概念_越界]] — 核心摘要\n\n## 实体\n\n## 比较\n\n## 来源\n",
+            encoding="utf-8",
+        )
+        res_esc = run_verify(self.root)
+        self.assertEqual(res_esc.returncode, 1)
+        self.assertIn("symlink is forbidden under 01-raw/: '01-raw/escape.md'", res_esc.stdout)
+
+    @unittest.skipIf(sys.platform == "win32", "symlinks require elevated privileges on Windows")
+    def test_raw_symlink_to_assets_even_with_matching_manifest_hash_fails(self):
+        secret = self.root / RAW_DIR / "assets" / "secret.md"
+        secret.write_text("Hidden asset note\n", encoding="utf-8")
+        sym = self.root / RAW_DIR / "alias-secret.md"
+        sym.symlink_to(secret)
+        digest = sha256_file(secret)
+        (self.root / RAW_DIR / ".manifest.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "source_path": "01-raw/alias-secret.md",
+                        "hash": digest,
+                        "status": "deferred",
+                    }
+                ]
+            ),
+            encoding="utf-8",
+        )
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("symlink is forbidden under 01-raw/: 01-raw/alias-secret.md", res.stdout)
+        self.assertIn("01-raw/alias-secret.md: symlink is forbidden under 01-raw/", res.stdout)
+
+    @unittest.skipIf(sys.platform == "win32", "symlinks require elevated privileges on Windows")
+    def test_raw_symlink_bucket_dir_to_assets_fails(self):
+        assets = self.root / RAW_DIR / "assets"
+        secret = assets / "secret.md"
+        secret.write_text("Hidden asset note\n", encoding="utf-8")
+        year_link = self.root / RAW_DIR / "2026"
+        year_link.symlink_to(assets)
+        write_page(
+            self.root,
+            "02-concepts",
+            "概念_桶符号链接",
+            sources='["01-raw/2026/secret.md"]',
+            body="内容。\n",
+        )
+        (self.root / WIKI_DIR / "index.md").write_text(
+            "# Wiki 索引\n\n## 综述\n\n## 概念\n- [[概念_桶符号链接]] — 核心摘要\n\n## 实体\n\n## 比较\n\n## 来源\n",
+            encoding="utf-8",
+        )
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("symlink is forbidden under 01-raw/: 01-raw/2026", res.stdout)
+        self.assertIn("symlink is forbidden under 01-raw/: '01-raw/2026/secret.md'", res.stdout)
+
+    def test_os_walk_onerror_fails_manifest_and_suppresses_init_hint(self):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest import mock
+
+        import verify_wiki
+
+        def failing_walk(top, topdown=True, onerror=None, followlinks=False):
+            if onerror is not None:
+                onerror(PermissionError(13, "Permission denied", str(top)))
+            return iter(())
+
+        # 1. With manifest present: verify_reconcile reports FAIL (no false PASS)
+        with mock.patch("wiki_common.os.walk", side_effect=failing_walk):
+            results = verify_wiki.run_all_checks(self.root)
+        manifest_res = next(r for r in results if r.name == "manifest")
+        self.assertEqual(manifest_res.status, "FAIL")
+        self.assertTrue(any("Permission denied" in d for d in manifest_res.details))
+
+        # 2. With manifest missing: stderr must NOT suggest running --init
+        (self.root / MANIFEST_REL_PATH).unlink()
+        out_buf, err_buf = io.StringIO(), io.StringIO()
+        with (
+            mock.patch("wiki_common.os.walk", side_effect=failing_walk),
+            redirect_stdout(out_buf),
+            redirect_stderr(err_buf),
+        ):
+            rc = verify_wiki.main(["--root", str(self.root)])
+        self.assertEqual(rc, 1)
+        err_text = err_buf.getvalue()
+        self.assertIn("scan was incomplete", err_text)
+        self.assertIn("Permission denied", err_text)
+        self.assertNotIn("verify_wiki.py --init", err_text)
 
 
 if __name__ == "__main__":
