@@ -9,7 +9,7 @@
   - `type` 与目录严格对应：`overview → 02-wiki/01-overview/`、`concept → 02-wiki/02-concepts/`、`entity → 02-wiki/03-entities/`、`comparison → 02-wiki/04-comparisons/`、`source → 02-wiki/05-sources/`。
   - `source_url` 仅 `source` 页允许出现（本地 PDF 可省略），其余四类不得写。
   - `sources: []` 仅 `overview` 页允许；其余四类至少填一条。
-  - `sources` 必须填写 `01-raw/` 中真实存在的原文归档相对路径（默认顶层 `01-raw/YYYY-MM-DD-slug.md/.pdf`，或约定分桶下的 `01-raw/YYYY/...` / `01-raw/YYYY/MM/...`），不得用建页日期拼路径。
+  - `sources` 必须填写 `01-raw/` 中真实存在的原文归档相对路径（默认 `01-raw/YYYY/MM/YYYY-MM-DD-slug.md/.pdf`，兼容 `01-raw/YYYY/...` 与历史顶层路径），不得用建页日期拼路径。
   - `title` 与文件名一致；`created` / `updated` 填实际写入日期；`reviewed` 一律 `false`。
 - **正文写法**：首行 `# <title>`；下方每条 `` `## 小节名 [coverage: <high|medium|low>]` `` 即页面中实际写出的二级标题，破折号后是写作要求（不要抄进页面）。
 - **标记按实写**：覆盖度逐节按现有资料判断后填写，不预设；句末来源标签（`[extracted]` / `[inferred]` / `[ambiguous]` / `[disputed]`）按每句真实出处标注，不预填。

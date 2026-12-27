@@ -41,7 +41,7 @@ The workflow rules live in [AGENTS.md](AGENTS.md) and `.agents/`, backed by zero
 </p>
 
 - `00-inbox/` (Inbox): Temporary drop zone for web clips, rough notes, and unprocessed PDFs. Trim clutter and add missing source metadata before ingest—no manual restructuring or chunking needed, as AI handles synthesis and cross-linking in `02-wiki/`.
-- `01-raw/` (Read-Only Archive): Read-only archive for original sources—flat by default, with optional `YYYY/` or `YYYY/MM/` time buckets for large collections (no topic subfolders). Archived `*.md` and `*.pdf` files are hashed with SHA256 in `.manifest.json` so validation detects unexpected edits; image attachments live separately in `01-raw/assets/images/` and are not individually hashed.
+- `01-raw/` (Read-Only Archive): Read-only archive for original sources—bucketed by `YYYY/MM/` by default (compatible with `YYYY/` and legacy flat top-level files; no topic subfolders). Archived `*.md` and `*.pdf` files are hashed with SHA256 in `.manifest.json` so validation detects unexpected edits; image attachments live separately in `01-raw/assets/images/` and are not individually hashed.
 - `02-wiki/` (Structured Wiki): Interlinked Markdown pages maintained by AI across five page types, paired with `index.md` and `log.md`.
 - `03-outputs/` (On-Demand Deliverables): Reports, handbooks, Marp slide decks, or Canvas boards synthesized from `02-wiki/` when a topic matures.
 
@@ -105,8 +105,8 @@ The agent hashes the file for deduplication, checks for remote images or web-cli
 
 ```text
 01-raw/
-  ├── .manifest.json                  # Tracks source path & SHA256
-  └── 2026-12-26-example-article.md   # Archived read-only original
+  ├── .manifest.json                        # Tracks source path & SHA256
+  └── 2026/12/2026-12-26-example-article.md # Archived read-only original
 02-wiki/
   ├── 02-concepts/概念_示例机制.md     # New or updated concept page (reviewed: false)
   ├── 05-sources/来源_示例文章.md      # Source summary card (reviewed: false)
@@ -187,7 +187,7 @@ Licensed under the [MIT License](LICENSE). Third-party product names and remote 
 </p>
 
 - `00-inbox/`（收件箱）：临时存放网页剪藏、零散笔记和待处理 PDF，降低收集门槛；入库前只需无损去杂讯、补来源元数据，不必手工重组或切块正文，语义拆解与关联由 AI 在 `02-wiki/` 编译完成。
-- `01-raw/`（原文归档）：默认顶层平铺归档原稿，体量较大时可选按 `YYYY/` 或 `YYYY/MM/` 时间分桶（仍禁止主题子目录），登记 SHA256 哈希以便校验检测改动；图片附件单独存放在 `01-raw/assets/images/`，目前不纳入逐文件哈希校验。
+- `01-raw/`（原文归档）：默认按 `YYYY/MM/` 时间分桶归档原稿（兼容 `YYYY/` 与历史顶层平铺，仍禁止主题子目录），登记 SHA256 哈希以便校验检测改动；图片附件单独存放在 `01-raw/assets/images/`，目前不纳入逐文件哈希校验。
 - `02-wiki/`（结构化知识页）：由 AI 维护综述、概念、实体、比较、来源五类互联页面，并同步本地 `index.md` 与 `log.md`。
 - `03-outputs/`（按需成品）：主题成熟后基于 `02-wiki/` 生成报告、手册、Marp 幻灯片或 Canvas 白板。
 
@@ -251,8 +251,8 @@ AI 会先查重并检查远程配图、译文和剪藏杂讯，将原文只读�
 
 ```text
 01-raw/
-  ├── .manifest.json                    # 登记原稿路径与 SHA256
-  └── 2026-12-26-example-article.md     # 只读原稿
+  ├── .manifest.json                          # 登记原稿路径与 SHA256
+  └── 2026/12/2026-12-26-example-article.md   # 只读原稿
 02-wiki/
   ├── 02-concepts/概念_示例机制.md       # 新建或扩展的概念页（reviewed: false）
   ├── 05-sources/来源_示例文章.md        # 单篇来源摘要页（reviewed: false）

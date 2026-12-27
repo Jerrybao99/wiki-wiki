@@ -15,7 +15,7 @@ AI 负责归档、整理、关联、溯源与校验。用户负责选源、提�
 | 位置 | AI 操作范围 |
 | --- | --- |
 | `00-inbox/` | 零门槛收录新稿。入库前经用户确认按素材处理：外部原稿仅做无损清洗、补元数据和对照译文，不改原意、数字、日期与引文；个人草稿与复盘可轻度结构化、去重或提炼，由本人核对定稿。入库时移至 `01-raw/`。 |
-| `01-raw/` | 仅可新增归档原稿（默认顶层平铺 `YYYY-MM-DD-slug.md` 或 `.pdf`，可选按 `YYYY/` 或 `YYYY/MM/` 时间分桶）和图片附件，更新 `.manifest.json`。 |
+| `01-raw/` | 仅可新增归档原稿（默认按 `YYYY/MM/YYYY-MM-DD-slug.md` 或 `.pdf` 时间分桶，兼容 `YYYY/` 与历史顶层平铺）和图片附件，更新 `.manifest.json`。 |
 | `02-wiki/` | 按工作流维护五类内容页、`index.md` 和 `log.md`。 |
 | `review-board.base` | 按需维护人工核验看板的视图与筛选公式。 |
 | `03-outputs/` | 仅按明确要求生成成品，默认保护历史快照。成品不参与知识页校验。 |
@@ -25,7 +25,7 @@ AI 负责归档、整理、关联、溯源与校验。用户负责选源、提�
 
 ## 3. 核心操作约束
 
-1. **原文只读**。`01-raw/` 归档原稿（默认顶层平铺，可选按 `YYYY/` 或 `YYYY/MM/` 时间分桶）归档即登记 SHA256，归档后永不修改，不得跨桶或移回顶层。严禁主题子目录（含 `references` 等）、非法月份、更深嵌套及符号链接；原稿文件名须全局唯一（不区分大小写）。校验时重算哈希，`01-raw/assets/images/` 附件不参与逐文件哈希校验。勘误写入 `02-wiki/`。
+1. **原文只读**。`01-raw/` 归档原稿（默认按 `YYYY/MM/` 时间分桶，兼容 `YYYY/` 与历史顶层平铺）归档即登记 SHA256，归档后永不修改，不得跨桶或移回顶层。严禁主题子目录（含 `references` 等）、非法月份、更深嵌套及符号链接；原稿文件名须全局唯一（不区分大小写）。校验时重算哈希，`01-raw/assets/images/` 附件不参与逐文件哈希校验。勘误写入 `02-wiki/`。
 2. **人工核验**。AI 新建或修改的知识内容页（不含 `index.md`、`log.md`）必须设 `reviewed: false`，并更新 `updated` 日期。仅用户人工核验后可设为 `true`。
 3. **先核对证据**。精确数字、日期、直接引文先在对应原文定位。引文保留原语种，译文放在引号外的括号中。配图先看再写。写入后对相关页面运行 `check_evidence.py`。
 4. **保留分歧**。冲突用 `> [!contradiction]` 标注，`tags` 同步加入 `"矛盾"`，两者必须同时出现或同时缺省。保留旧结论，用 `> **Status: Outdated (YYYY-MM-DD)**` 或 `> **Status: Disputed**` 标明状态。事实与观点争议只列清单，等用户确认后处理。
@@ -44,7 +44,7 @@ tags: ["学习方法", "费曼技巧"]
 aliases: []                # 可为空；不得与他页文件名或他页别名冲突
 status: draft              # stub | draft | stable | archived | superseded
 reviewed: false            # 布尔值；AI 写入一律 false
-sources: ["01-raw/2026-12-23-example.md"]  # 01-raw/ 相对路径（顶层或 YYYY/、YYYY/MM/ 时间分桶）；仅 overview 允许 []
+sources: ["01-raw/2026/12/2026-12-23-example.md"]  # 01-raw/ 相对路径（默认 YYYY/MM/ 分桶，兼容 YYYY/ 与历史顶层）；仅 overview 允许 []
 related: ["[[概念_示例]]"]  # 可选；YAML 中双链必须加引号
 created: 2026-12-23
 updated: 2026-12-23
@@ -80,7 +80,7 @@ updated: 2026-12-23
 - `python3 scripts/verify_wiki.py [--init]` 判定全库结构与账本是否合规。首次克隆加 `--init` 补齐空账本，不覆盖已有文件。有 FAIL 退出 1，仅 WARN 或全部通过退出 0。
 - `python3 scripts/check_evidence.py [页面…]` 按阈值筛查数字、日期和引文，PDF 需人工核对。
 - `python3 scripts/check_style.py [页面…]` 检查机械排版，可加 `--include-outputs`。
-- `python3 scripts/wiki_qmd.py <setup|sync|search|vsearch|query|status>` 默认搜 `wiki`，`-c raw` 搜归档 Markdown（含顶层及 `YYYY/`、`YYYY/MM/` 分桶，不含 PDF），`-c all` 搜两者。
+- `python3 scripts/wiki_qmd.py <setup|sync|search|vsearch|query|status>` 默认搜 `wiki`，`-c raw` 搜归档 Markdown（含 `YYYY/MM/`、`YYYY/` 分桶及历史顶层，不含 PDF），`-c all` 搜两者。
 
 证据与排版脚本只报告、不改文件，退出码恒为 0，须阅读报告。
 
@@ -107,4 +107,4 @@ updated: 2026-12-23
 - **命名**：中文建议用下划线（如 `概念_费曼学习法`），不限定前缀。`02-wiki/` 下文件名全库唯一，扩展名统一小写 `.md`。避免 Windows 禁用字符（`< > : " / \ | ? *`）、尾随空格或句点及系统保留名。内容页文件名不得为 `index` 或 `log`（看板按文件名排除这两个名字）。
 - **链接与嵌入**：站内链接一律用 `[[文件名]]` 或 `[[文件名|显示名]]`（表格内管道符转义为 `[[文件名\|显示名]]`），**严禁裸写 `[[别名]]`**（别名仅用于 Obsidian 搜索补全）；嵌入图片或 PDF 用 `![[文件名.png]]`、`![[文件名.png|300]]`、`![[论文.pdf#page=3]]`。
 - **索引 `02-wiki/index.md`**：固定五个二级标题 `## 综述`、`## 概念`、`## 实体`、`## 比较`、`## 来源`，每行 `- [[文件名]] — summary`。
-- **日志 `02-wiki/log.md`**：最旧在上、追加到底部，标题行统一 `## [YYYY-MM-DD] <ingest|query|lint|migrate|output> | <摘要>`；入库记 `- Raw: 01-raw/<相对路径>`（如 `01-raw/2026-12-23-example.md` 或 `01-raw/2026/12/2026-12-23-example.md`），无干货记 `## [YYYY-MM-DD] ingest | no material: 01-raw/<相对路径>`。
+- **日志 `02-wiki/log.md`**：最旧在上、追加到底部，标题行统一 `## [YYYY-MM-DD] <ingest|query|lint|migrate|output> | <摘要>`；入库记 `- Raw: 01-raw/<相对路径>`（默认如 `01-raw/2026/12/2026-12-23-example.md`，兼容历史顶层 `01-raw/2026-12-23-example.md`），无干货记 `## [YYYY-MM-DD] ingest | no material: 01-raw/<相对路径>`。
