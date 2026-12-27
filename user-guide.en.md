@@ -163,6 +163,9 @@ No client-specific slash commands are required. Ask naturally, and any agent tha
 | **Rename / Merge / Split** | "Rename `[[概念_旧名]]` to `[[概念_新名]]`." or "Propose how to merge these two duplicate pages." | Isolated from ingest/lint, requires approval, checks whether `01-raw/` links to the page first, prefers Obsidian CLI for link updates, and resets `reviewed: false` on all AI-edited pages. |
 | **Deliverables** | "Draft a practical handbook on topic X in `03-outputs/` based on `02-wiki/`." | Only writes to `03-outputs/` when explicitly requested, using dated snapshot filenames by default. |
 
+> [!TIP]
+> **More reliable routing in practice**: Plain language works for everyday use, but in long sessions—or when a request could look like casual chat—dropping an explicit workflow cue makes routing steadier: include "search my wiki / `query`" for vault lookups, "`output` / `03-outputs/`" for deliverables, or `ingest` / `lint` / `migrate` for explicit actions; when polishing drafts in `00-inbox/`, add "do not ingest yet" to prevent premature archival.
+
 ## Local Verification and Troubleshooting
 
 All three verification scripts use Python 3.10+ standard library only and accept `--root <path>`:
