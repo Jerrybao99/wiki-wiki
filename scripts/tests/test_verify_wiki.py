@@ -745,6 +745,28 @@ class VerifyWikiTest(unittest.TestCase):
         self.assertNotIn("[INIT] created", res_again.stdout)
         self.assertEqual((self.root / "02-wiki/log.md").read_text(encoding="utf-8"), custom_log)
 
+    def test_missing_manifest_with_archived_raw_hints_restore_not_init(self):
+        (self.root / RAW_DIR / "2026-12-23-archived.md").write_text("Archived.\n", encoding="utf-8")
+        (self.root / MANIFEST_REL_PATH).unlink()
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("Restore the original manifest", res.stderr)
+        self.assertNotIn("verify_wiki.py --init", res.stderr)
+
+    def test_superseded_page_keeping_contradiction_tag_still_fails(self):
+        add_raw_and_manifest(self.root, "2026-12-23-src.md", "Raw\n", status="ingested")
+        write_page(
+            self.root,
+            "02-concepts",
+            "概念_旧页已合并",
+            status="superseded",
+            tags='["矛盾"]',
+            body="本页内容已并入他页，正文已无矛盾块。\n",
+        )
+        res = run_verify(self.root)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("no [!contradiction]", res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

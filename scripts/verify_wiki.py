@@ -35,9 +35,11 @@ from wiki_common import (  # noqa: E402
     INDEX_SECTIONS,
     LOG_REL_PATH,
     MANIFEST_REL_PATH,
+    RAW_DIR,
     REQUIRED_DIRS,
     configure_stdio,
     find_repo_root,
+    iter_raw_top_files,
     python_cmd,
 )
 
@@ -166,10 +168,27 @@ def main(argv: list[str] | None = None) -> int:
         missing_ledgers = [p for p in LOCAL_LEDGER_TEMPLATES if not (root / p).is_file()]
         if missing_ledgers:
             hint_cmd = _format_init_hint(root, args.root)
-            print(
-                f"Hint: missing local ledger file(s). Run '{hint_cmd}' to initialize them.",
-                file=sys.stderr,
-            )
+            raw_files = iter_raw_top_files(root)
+            if MANIFEST_REL_PATH in missing_ledgers and raw_files:
+                print(
+                    f"Hint: {MANIFEST_REL_PATH} is missing but {RAW_DIR}/ already holds "
+                    f"{len(raw_files)} archived file(s). Restore the original manifest from your "
+                    "backup or other device; do not recreate it with --init, which only writes an "
+                    "empty list.",
+                    file=sys.stderr,
+                )
+                other_missing = [p for p in missing_ledgers if p != MANIFEST_REL_PATH]
+                if other_missing:
+                    print(
+                        f"Hint: after restoring the manifest, run '{hint_cmd}' to create the "
+                        f"remaining missing file(s): {', '.join(other_missing)}.",
+                        file=sys.stderr,
+                    )
+            else:
+                print(
+                    f"Hint: missing local ledger file(s). Run '{hint_cmd}' to initialize them.",
+                    file=sys.stderr,
+                )
     return 1 if n_fail > 0 else 0
 
 

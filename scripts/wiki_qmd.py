@@ -302,7 +302,7 @@ def _cmd_sync(args: argparse.Namespace) -> int:
 
     assert info.runtime is not None
     node_path = str(info.runtime["node_path"])
-    sync_cmd = _qmd_cmd("sync", args.root, paths=info.paths)
+    sync_cmd = _qmd_cmd("sync --no-embed" if args.no_embed else "sync", args.root, paths=info.paths)
     write_index_yml(info.paths)
 
     if _run_qmd(info.paths, node_path, ["update"]).returncode != 0:
@@ -348,17 +348,24 @@ def _cmd_search_family(cmd: str, args: argparse.Namespace) -> int:
     info = inspect_state(args.root)
     setup_cmd = _qmd_cmd("setup", args.root, paths=info.paths)
     sync_cmd = _qmd_cmd("sync", args.root, paths=info.paths)
+    bm25_sync_cmd = _qmd_cmd("sync --no-embed", args.root, paths=info.paths)
     if info.state == InstallState.NOT_INSTALLED:
         _eprint(f"[qmd:error:not_installed] 本地 .qmd/ 未安装，请先运行: {setup_cmd}")
         return 2
     if info.state == InstallState.INCOMPLETE:
         return _incomplete_error(info.paths, info.reason, info.detail, args.root)
     if info.state == InstallState.STALE_CONFIG:
-        _eprint(f"[qmd:error:stale_config] {info.detail}，请先运行: {sync_cmd}")
+        _eprint(
+            f"[qmd:error:stale_config] {info.detail}，请先运行: {sync_cmd}"
+            f"（仅用 BM25 时: {bm25_sync_cmd}）"
+        )
         return 2
     if info.state == InstallState.NEEDS_EMBED:
         if cmd == "search":
-            _eprint(f"[qmd:warn:needs_embed] {info.detail}（BM25 仍可检索，建议运行: {sync_cmd}）")
+            _eprint(
+                f"[qmd:warn:needs_embed] {info.detail}"
+                f"（BM25 仍可检索；需要向量时运行: {sync_cmd}，仅用 BM25 时运行: {bm25_sync_cmd}）"
+            )
         elif info.db.vector_count == 0 or not info.db.exists:
             _eprint(f"[qmd:error:needs_embed] {info.detail}，请先运行: {sync_cmd}")
             return 2
@@ -464,11 +471,13 @@ def _cmd_status(args: argparse.Namespace) -> int:
             f"collections: {cols} (active={info.db.active_docs}, "
             f"vectors={info.db.vector_count}, pending_embed={info.db.pending_embed})"
         )
+    sync_cmd = _qmd_cmd("sync", args.root, paths=info.paths)
+    bm25_sync_cmd = _qmd_cmd("sync --no-embed", args.root, paths=info.paths)
     hints = {
         InstallState.NOT_INSTALLED: _qmd_cmd("setup", args.root, paths=info.paths),
         InstallState.INCOMPLETE: _reinstall_hint(info.paths, args.root),
-        InstallState.STALE_CONFIG: _qmd_cmd("sync", args.root, paths=info.paths),
-        InstallState.NEEDS_EMBED: _qmd_cmd("sync", args.root, paths=info.paths),
+        InstallState.STALE_CONFIG: f"{sync_cmd}（仅用 BM25 时: {bm25_sync_cmd}）",
+        InstallState.NEEDS_EMBED: f"{sync_cmd}（仅用 BM25 时: {bm25_sync_cmd}）",
     }
     if info.state in hints:
         print(f"hint: {hints[info.state]}")

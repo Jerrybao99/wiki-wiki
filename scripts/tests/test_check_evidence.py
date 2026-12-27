@@ -253,6 +253,23 @@ Actual body reached 42K stars.
         self.assertNotIn("2026-12-23-from-manifest.md", res.stdout)
         self.assertIn("- 01-raw/2026-12-23-untracked.md", res.stdout)
 
+    def test_reingested_no_material_follows_current_manifest_status(self):
+        self.write_raw("2026-12-23-reingested.md", "Now ingested.\n")
+        (self.root / "02-wiki" / "log.md").write_text(
+            "# Wiki 操作日志\n\n## [2026-12-23] ingest | no material: 01-raw/2026-12-23-reingested.md\n",
+            encoding="utf-8",
+        )
+        (self.root / "01-raw" / ".manifest.json").write_text(
+            json.dumps(
+                [{"source_path": "01-raw/2026-12-23-reingested.md", "hash": "0" * 64, "status": "ingested"}]
+            ),
+            encoding="utf-8",
+        )
+        res = run_checker(self.root)
+        self.assertEqual(res.returncode, 0)
+        unreferenced_section = res.stdout.split("## Unreferenced raw files", 1)[1]
+        self.assertIn("- 01-raw/2026-12-23-reingested.md", unreferenced_section)
+
 
 class CoreEvidenceBehaviorTest(EvidenceTestCase):
     """Ported core fidelity, boundary, fence, status, escape, and CLI tests."""

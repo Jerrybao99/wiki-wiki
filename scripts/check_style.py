@@ -72,7 +72,7 @@ class StyleIssue:
 @dataclass
 class FileStyleResult:
     rel_path: str
-    bucket: str  # "unreviewed" | "reviewed" | "outputs" | "other"
+    bucket: str  # "unreviewed" (reviewed is False) | "reviewed" (non-False) | "outputs" | "other"
     skipped_reason: str | None = None
     issues: list[StyleIssue] = field(default_factory=list)
 
@@ -151,8 +151,8 @@ def _classify_path(path: Path, root: Path, data: dict[str, Any]) -> tuple[str, s
         status = data.get("status")
         if isinstance(status, str) and status in EXEMPT_STATUSES:
             return "other", f"status={status} exempt"
-        reviewed = data.get("reviewed") is True
-        return ("reviewed" if reviewed else "unreviewed"), None
+        bucket = "unreviewed" if data.get("reviewed") is False else "reviewed"
+        return bucket, None
     if top == OUTPUTS_DIR:
         return "outputs", None
     return "other", None
@@ -401,7 +401,7 @@ def format_report(results: list[FileStyleResult]) -> str:
     u_lines, n_u = _render_bucket("## Unreviewed wiki pages (A 类可自动修复)", unreviewed)
     parts.extend(u_lines)
 
-    r_lines, n_r = _render_bucket("\n## Reviewed wiki pages (人工已核验，须确认后再动)", reviewed)
+    r_lines, n_r = _render_bucket("\n## Reviewed wiki pages (reviewed 不为 false，须确认后再动)", reviewed)
     parts.extend(r_lines)
 
     n_o = 0

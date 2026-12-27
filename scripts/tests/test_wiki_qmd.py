@@ -709,6 +709,36 @@ if len(sys.argv) >= 2 and sys.argv[1] == "install" and "--prefix" in sys.argv:
         self.assertIn(str(paths.qmd_dir / "node_modules"), no_root_win)
         self.assertIn(str(paths.root), no_root_win)
 
+    def test_bm25_recovery_hints_keep_no_embed(self):
+        concept_dir = TYPE_TO_DIR["concept"]
+        # 1. update fails during `sync --no-embed` -> recovery command keeps `--no-embed`
+        self._seed_ready_install(
+            docs=[("wiki", f"{concept_dir}/a.md", "h1", 1)],
+            vectors=[],
+        )
+        self._install_stubs(
+            node_version="24.2.0",
+            node_abi="137",
+            extra_behavior='if "update" in sys.argv: sys.exit(1)\n',
+        )
+        r_sync = self._run_cli("sync", "--no-embed")
+        self.assertEqual(r_sync.returncode, 1)
+        self.assertIn("sync --no-embed", r_sync.stderr)
+
+        # 2. needs_embed/no_vectors: `search` warns with both `sync` and `sync --no-embed`;
+        #    `status` hint line includes `--no-embed`.
+        self._install_stubs(node_version="24.2.0", node_abi="137")
+        r_search = self._run_cli("search", "词")
+        self.assertEqual(r_search.returncode, 0, r_search.stderr)
+        self.assertIn("sync", r_search.stderr)
+        self.assertIn("sync --no-embed", r_search.stderr)
+
+        r_status = self._run_cli("status")
+        self.assertEqual(r_status.returncode, 0, r_status.stderr)
+        hint_lines = [ln for ln in r_status.stdout.splitlines() if ln.startswith("hint:")]
+        self.assertEqual(len(hint_lines), 1)
+        self.assertIn("--no-embed", hint_lines[0])
+
 
 if __name__ == "__main__":
     unittest.main()

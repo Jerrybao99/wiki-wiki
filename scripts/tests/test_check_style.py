@@ -237,6 +237,23 @@ class TestCheckStyle(unittest.TestCase):
         self.assertEqual(rc2, 0)
         self.assertIn("03-outputs/2026-12-24-out.md", buf2.getvalue())
 
+    def test_only_reviewed_false_is_auto_fix_bucket(self) -> None:
+        cases = (
+            ("false", "unreviewed"),
+            ('"true"', "reviewed"),
+            ("null", "reviewed"),
+            (None, "reviewed"),
+        )
+        for idx, (reviewed_val, expected_bucket) in enumerate(cases):
+            content = _clean_wiki_page(reviewed="false")
+            if reviewed_val is None:
+                content = content.replace("reviewed: false\n", "")
+            else:
+                content = content.replace("reviewed: false\n", f"reviewed: {reviewed_val}\n")
+            path = _write(self.root, f"02-wiki/02-concepts/rev_case_{idx}.md", content)
+            res = check_style.check_file(path, self.root)
+            self.assertEqual(res.bucket, expected_bucket, f"reviewed={reviewed_val!r}")
+
 
 if __name__ == "__main__":
     unittest.main()

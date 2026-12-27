@@ -17,7 +17,8 @@ Report-only; never modifies files. Exit code is always 0. Sweeps:
    (still reported even on status='archived' pages).
 4. Unreferenced raw files — 01-raw/**/*.md and 01-raw/**/*.pdf (recursively
    scanned, excluding 01-raw/assets/) not referenced by any wiki page and not
-   marked no_material in log.md or manifest.
+   marked no_material in the current manifest (falling back to log.md only for
+   paths not covered by the manifest).
 """
 
 from __future__ import annotations
@@ -326,22 +327,29 @@ def check_article(article: Path, root: Path) -> ArticleCheckResult:
 
 
 def no_material_paths(root: Path) -> set[str]:
-    """Return 01-raw/ paths marked no_material in EITHER 02-wiki/log.md OR 01-raw/.manifest.json."""
-    paths: set[str] = set()
+    """Return 01-raw/ paths currently marked no_material, preferring manifest status over log.md."""
+    log_paths: set[str] = set()
     log_file = root / LOG_REL_PATH
     if log_file.is_file():
         for line in strip_fences(log_file.read_text(encoding="utf-8")).splitlines():
             match = LOG_NO_MATERIAL_RE.match(line)
             if match:
-                paths.add(match.group(1).strip("`,;."))
+                log_paths.add(match.group(1).strip("`,;."))
 
     manifest, err = load_manifest(root)
-    if err is None and manifest is not None:
-        for entry in manifest:
-            if isinstance(entry, dict) and entry.get("status") == "no_material":
-                src = entry.get("source_path")
-                if isinstance(src, str) and src.strip():
-                    paths.add(src.strip())
+    if err is not None or manifest is None:
+        return log_paths
+
+    manifest_status: dict[str, str] = {}
+    for entry in manifest:
+        if isinstance(entry, dict):
+            src = entry.get("source_path")
+            status = entry.get("status")
+            if isinstance(src, str) and src.strip() and isinstance(status, str):
+                manifest_status[src.strip()] = status
+
+    paths = {src for src, status in manifest_status.items() if status == "no_material"}
+    paths.update(p for p in log_paths if p not in manifest_status)
     return paths
 
 
