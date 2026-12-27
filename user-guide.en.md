@@ -42,15 +42,15 @@ To keep original sources intact and every synthesized claim traceable, the repos
 
 ### Required Runtime Literals
 
-Even if you prompt your AI agent in English and write English wiki bodies, `scripts/verify_wiki.py`, `review-board.base`, and the default workflows currently rely on the following exact literals (the first four rows are checked by `verify_wiki.py` / `review-board.base`; operation names are workflow conventions):
+Even if you prompt your AI agent in English and write English wiki bodies, `scripts/verify_wiki.py`, `review-board.base`, and the default workflows currently rely on the following exact literals. The Scope column states what the scripts actually check; everything else is a workflow convention the agent must still follow.
 
 | Mechanism | Literal(s) | Scope |
 | :-- | :-- | :-- |
 | `02-wiki/index.md` H2 headings (exact order) | `## 综述`, `## 概念`, `## 实体`, `## 比较`, `## 来源` | Checked strictly by `verify_wiki.py` |
-| Contradiction tag & callout (paired) | `矛盾` + `> [!contradiction]` | Checked strictly by `verify_wiki.py` & `review-board.base` |
-| Raw source entry in `log.md` | `- Raw:` | Reconciled by `verify_wiki.py` for `ingested` entries |
-| No-material marker in `log.md` | `no material:` | Reconciled by `verify_wiki.py` for `no_material` entries |
-| `02-wiki/log.md` operation types | `ingest`, `query`, `lint`, `migrate`, `output` | Workflow convention (date ordering is checked by `verify_wiki.py`) |
+| Contradiction tag & callout (paired) | `矛盾` + `> [!contradiction]` | Pairing checked by `verify_wiki.py`; `review-board.base` only filters on the `矛盾` tag or `superseded` status |
+| Ingest operation type | `## [YYYY-MM-DD] ingest \| …` | Required: `verify_wiki.py` only collects raw paths from `ingest` headings and the `- Raw:` lines under them |
+| Raw source line / no-material marker | `- Raw:` / `no material:` | Every `ingested` or `no_material` manifest path must appear in an `ingest` entry (a `- Raw:` line, the heading, or a `no material:` heading); the script does not check which form matches which status, so follow the workflow form |
+| Other operation types | `query`, `lint`, `migrate`, `output` | Workflow convention; any `## [YYYY-MM-DD]` heading is checked only for a valid date and chronological order |
 
 ## Daily Workflow
 
@@ -92,7 +92,7 @@ Every `02-wiki/` page created or edited by AI starts with `reviewed: false`. Per
 
 ### 4. Query & On-Demand Outputs
 
-Ask the agent to synthesize a topic, trace a timeline, or compare two mechanisms across your vault. It scans `index.md`, searches text and links, adds QMD semantic recall if installed, separates vault-backed facts from outside model knowledge, appends an entry to `02-wiki/log.md`, and runs `verify_wiki.py`.
+Ask the agent to synthesize a topic, trace a timeline, or compare two mechanisms across your vault. It scans `index.md`, searches text and links, adds QMD semantic recall when its vector index is ready (or BM25 keyword search via `search` in BM25-only setups), separates vault-backed facts from outside model knowledge, appends an entry to `02-wiki/log.md`, and runs `verify_wiki.py`.
 
 - **Explore with Obsidian Local Graph**: Open a core concept's local graph and increase link depth to review connected ideas visually.
 - **Skim `02-wiki/log.md` periodically**: The bottom entries give you a quick chronological recap of recent topics and new pages.
@@ -104,7 +104,7 @@ Ask the agent to synthesize a topic, trace a timeline, or compare two mechanisms
 Every ~5 ingests, the agent reminds you that a lint run may be useful, but never starts one automatically. When you ask for a lint check, it runs all three verification scripts and sorts findings into three permission tiers:
 
 - **Tier A (auto-fixable)**: Missing or extra `index.md` rows, minor frontmatter formatting fixes, `log.md` date ordering, and mechanical style issues on `reviewed: false` pages (never touches existing SHA256 hashes in `01-raw/.manifest.json`).
-- **Tier B (report only)**: Suspect numbers, dates, and quotes from `check_evidence.py`, plus PDF manual-review items.
+- **Tier B (report only)**: Suspect numbers, dates, and quotes, evidence errors (such as broken `sources` paths), and unreferenced raw files from `check_evidence.py`, plus PDF manual-review items.
 - **Tier C (approval required)**: Cross-page contradictions, knowledge gaps, fragmented tag merges, and style edits on already-reviewed pages.
 
 ## Reviewing AI-Written Pages
@@ -233,7 +233,7 @@ Example interpreter prompt (for Chinese punctuation/paragraphs; adapt the target
 </details>
 
 <details>
-<summary>Expand: Hide scripts, English docs, and license files in the file explorer (no plugins)</summary>
+<summary>Expand: Hide scripts, the Chinese guide, the README.en.md redirect, and license files in the file explorer (no plugins)</summary>
 
 This CSS hides `scripts/` and four files at the vault root in the file explorer only. Search, links, and sync settings stay unchanged. To keep the files in sync, retain their names and sync scope. The extensionless `LICENSE` file requires **Settings → Sync → Sync all other types**.
 
@@ -243,7 +243,7 @@ Open the snippets folder under **Settings → Appearance → CSS snippets**. Cre
 .tree-item:has(> .nav-folder-title[data-path="scripts"]),
 .nav-folder:has(> .nav-folder-title[data-path="scripts"]),
 .tree-item:has(> .nav-file-title[data-path="README.en.md"]),
-.tree-item:has(> .nav-file-title[data-path="user-guide.en.md"]),
+.tree-item:has(> .nav-file-title[data-path="user-guide.md"]),
 .tree-item:has(> .nav-file-title[data-path="LICENSE"]),
 .tree-item:has(> .nav-file-title[data-path="THIRD_PARTY_NOTICES.md"]) {
   display: none !important;
@@ -380,14 +380,15 @@ If you have an older unnumbered-folder vault (`inbox / raw / wiki / outputs`) or
 1. **Back up the entire old vault**: Copy the full folder to a safe backup location, including hidden tracking files (`raw/.manifest.json` / `01-raw/.manifest.json`), image attachments, and untracked notes.
 2. **Clone the current framework into a fresh folder**: Run `python3 scripts/verify_wiki.py --init` to confirm the clean skeleton passes.
 3. **Copy content and convert tracking files (preserving originals, SHA256 hashes, and log order)**:
+   - Early numbered clone: copy `00-inbox/`, `01-raw/` (including `.manifest.json` and `assets/images/`), `02-wiki/` (including `index.md` and `log.md`), and `03-outputs/` from the backup into the same folders as-is, and skip the `raw/` → `01-raw/` prefix conversions below. The remaining items apply to unnumbered vaults only:
    - Old `inbox/` → `00-inbox/`; old `outputs/` → `03-outputs/`;
    - Manifest-registered originals and `assets/images/` from old `raw/` → `01-raw/` (keep original file contents untouched; put unregistered files in `00-inbox/` to ingest normally);
    - Pages from old `wiki/` → the matching `02-wiki/{01-overview,02-concepts,03-entities,04-comparisons,05-sources}/` subfolders, updating `sources:` prefixes in frontmatter from `raw/` to `01-raw/`;
    - Migrate `01-raw/.manifest.json`: update `source_path` prefixes from `raw/` to `01-raw/` and update `pages_created` / `pages_updated` paths from `wiki/` to `02-wiki/{01-overview,02-concepts,03-entities,04-comparisons,05-sources}/` while preserving existing SHA256 hashes;
-   - Migrate `02-wiki/log.md`: keep chronological order and update `- Raw:` and `no material:` paths from `raw/` to `01-raw/`;
+   - Migrate `02-wiki/log.md`: keep chronological order and update every raw path prefix (in `- Raw:` lines, `ingest` headings, and after `no material:`) from `raw/` to `01-raw/`;
    - Migrate `02-wiki/index.md`: reorder the five H2 sections and their entries to match the required order (`## 综述`, `## 概念`, `## 实体`, `## 比较`, `## 来源`).
 4. **Update app settings**: Point Obsidian's attachment folder to `01-raw/assets/images`, Web Clipper to `00-inbox`, and update any Graph / Galaxy View `path:` filters.
-5. **Verify and rebuild QMD**: Run `python3 scripts/verify_wiki.py` until `fail=0`; if using QMD, run `python3 scripts/wiki_qmd.py setup` in the new vault. Only remove the old backup after verifying everything.
+5. **Verify and rebuild QMD**: Run `python3 scripts/verify_wiki.py` until `fail=0`, then confirm the top-level `01-raw/` file count matches the manifest entry count and the total page count across the five wiki subfolders matches the old vault (an empty skeleton also passes with `fail=0`, so passing verification alone does not confirm all content was migrated); if using QMD, run `python3 scripts/wiki_qmd.py setup` in the new vault. Only remove the old backup after verifying everything.
 
 </details>
 

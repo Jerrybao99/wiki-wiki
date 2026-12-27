@@ -17,7 +17,7 @@
    - `02-wiki/index.md` 五标题双向对账、文件名唯一与别名冲突；
    - 孤立页（入链不计 `index.md` / `log.md`）、超 30 天 `stub` 桩页、`[!contradiction]` 与 `"矛盾"` 标签双向一致、`00-inbox/` 待处理文件数。
 2. 执行 `python3 scripts/check_evidence.py`，收集全部四段输出（可疑事实、证据错误、PDF 人工核查项、未引用原文）。
-3. 执行 `python3 scripts/check_style.py`，对照 `.agents/style.md` 收集纯机械排版项（只读报告、退出码恒 0，自动跳过豁免文件并区分 `reviewed: false` 与 `reviewed: true`）。
+3. 执行 `python3 scripts/check_style.py`，对照 `.agents/style.md` 收集纯机械排版项（只读报告、退出码恒 0，自动跳过豁免文件并仅将 `reviewed: false` 页面归入可自动修复组，`reviewed: true` 及非布尔异常值归入须确认组）。
 4. 如 `00-inbox/` 存在未处理文件，一并在体检摘要中提醒用户按 `.agents/workflows/ingest.md` 决定是否入库；同时可提醒用户打开 `review-board.base` 核验未核验与含矛盾页面。
 
 ### 2. 执行人工判断维度扫描

@@ -16,10 +16,11 @@
 2. **Stage 2 — 全文与关系检索**：再按关键词、同义词、英文名与 `aliases` 做检索。优先使用 `obsidian-cli` 查询双链、标签与属性，Obsidian 未运行或 CLI 不可用时使用本地全文检索。
 3. **Stage 3 — 可选语义补充（`.qmd/` 已安装时）**：
    - 本地已启用项目隔离 QMD 时（可用 `python3 scripts/wiki_qmd.py status` 检查），若向量索引已就绪，默认运行 `python3 scripts/wiki_qmd.py vsearch "<问题>"` 补充跨词意译召回（注：冷启动 `vsearch` 会加载本地查询扩展模型，纯 CPU 环境下约需 50–60 秒；精确短语快速检索可用亚秒级的 `search`，仅在需要查询扩展 + 本地 LLM 重排时按需选用 `query`）；**若用户明确选择仅 BM25 检索（未启用向量模型）**，查询改用 `python3 scripts/wiki_qmd.py search "<关键词>"`，不自动触发向量生成。
+   - **状态降级**：`status` 不为 `ready` 时按状态处理。`needs_embed` 且无向量时 `vsearch` / `query` 会退出 2，改用 `search`；`stale_config` 时三种检索均退出 2，可按下方「索引时效提示」运行对应 `sync` 后重试；缺模型时不得自动追加 `--allow-download`（会联网下载模型），须先征得用户同意。
    - 默认仅检索 `wiki` 集合（对应 `02-wiki/`，已排除 `index.md` 与 `log.md`）；仅需回溯原始档案时才显式传 `-c raw`（对应 `01-raw/`）或 `-c all`。
    - **结果映射与通读铁律**：QMD 返回的 `qmd://wiki/<子目录>/<文件名>.md` 一律映射回 `[[文件名]]` 并完整阅读对应 `02-wiki/` 页面后才作答，严禁直接把检索片段当作事实证据。
    - **索引时效提示**：若刚完成定稿（`status: archived`）或体检（`lint`），语义索引可能短暂滞后，必要时先执行 `python3 scripts/wiki_qmd.py sync` 刷新（用户明确选择仅 BM25 检索时使用 `python3 scripts/wiki_qmd.py sync --no-embed`）。
-4. **无结果判定**：未启用 QMD 时须完成 Stage 1 + Stage 2；当 `.qmd/` 处于 `READY` 状态时，须三阶段均未命中，才能告知用户「库里没有相关记录」，并说明已检索过的关键词、阶段与目录。
+4. **无结果判定**：未启用 QMD 时须完成 Stage 1 + Stage 2；当 `.qmd/` 处于 `READY` 状态时，须三阶段均未命中，才能告知用户「库里没有相关记录」，并说明已检索过的关键词、阶段与目录。非 `READY` 状态下按 Stage 3 实际可用的检索方式完成，并在回答中说明语义检索未执行或已降级。
 
 ### 2. 综合回答
 

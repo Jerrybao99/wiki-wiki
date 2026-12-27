@@ -79,7 +79,7 @@ AI 新建或改过的 `02-wiki/` 内容页，`reviewed` 都是 `false`。有空�
 
 ### 4. 提问与交付
 
-想查资料、理脉络，或者对比两份材料里同一机制的差异，直接问 AI 就行。它会先扫索引，再查全文和双链，装了 QMD 时还会补一轮语义检索；作答时会明确分开库里查到的结论和它自己补充的库外知识，并自动在 `02-wiki/log.md` 里记上一笔、执行一次结构校验。
+想查资料、理脉络，或者对比两份材料里同一机制的差异，直接问 AI 就行。它会先扫索引，再查全文和双链，装了 QMD 且向量索引就绪时还会补一轮语义检索（只启用 BM25 时改用关键词检索 `search`）；作答时会明确分开库里查到的结论和它自己补充的库外知识，并自动在 `02-wiki/log.md` 里记上一笔、执行一次结构校验。
 
 - **用局部关系图串着看**：从某个核心概念打开 Obsidian 的**局部关系图**，把显示深度调大一点，顺着双链一层层翻下去，很适合做主题复盘。
 - **隔几天翻翻 `02-wiki/log.md`**：扫一眼底部记录，就能回想起最近研究过什么主题、新添了哪些页面。
@@ -91,7 +91,7 @@ AI 新建或改过的 `02-wiki/` 内容页，`reviewed` 都是 `false`。有空�
 每累计入库 5 篇左右，AI 会在入库收尾时提醒你可以做一次体检，但不会自己启动。你想检查时直接让它做一次体检就行，它会跑完三条校验脚本并按三层权限分开处理：
 
 - **A 类（AI 直接修好）**：索引漏项或多余、Frontmatter 格式小错、`log.md` 时间顺序，以及未核验页面的纯机械排版问题（绝不动 `01-raw/.manifest.json` 里的既有哈希）。
-- **B 类（只给报告不擅改）**：`check_evidence.py` 扫出来的可疑数字、日期、直接引文，以及需要人工翻看的 PDF 核查项。
+- **B 类（只给报告不擅改）**：`check_evidence.py` 扫出来的可疑数字、日期、直接引文、证据错误（如 `sources` 路径失效）和未被任何页面引用的原文，以及需要人工翻看的 PDF 核查项。
 - **C 类（列清单等你拍板）**：跨页矛盾、知识缺口、碎标签合并，以及已核验页面的排版改动；你挑中哪几条，它再动手改哪几条。
 
 ## 如何验收页面
@@ -368,14 +368,15 @@ Remove-Item -LiteralPath '.qmd' -Recurse -Force
 1. **完整备份旧 Vault**：把旧目录整份备份到安全位置，确认包含隐藏记录文件（`raw/.manifest.json` / `01-raw/.manifest.json`）、图片附件和未跟踪的个人笔记。
 2. **独立克隆新框架**：在新路径单独克隆本仓库，执行 `python3 scripts/verify_wiki.py --init` 确认空骨架正常。
 3. **从备份迁入内容并转换记录文件（保留原稿、SHA256 与日志时序）**：
+   - 已编号旧克隆：从备份把 `00-inbox/`、`01-raw/`（含 `.manifest.json` 与 `assets/images/`）、`02-wiki/`（含 `index.md`、`log.md`）、`03-outputs/` 按同名目录原样复制，跳过下列 `raw/` → `01-raw/` 前缀转换；以下各条仅适用于未编号旧库：
    - 旧 `inbox/` → 新 `00-inbox/`；旧 `outputs/` → 新 `03-outputs/`；
    - 旧 `raw/` 中已在 manifest 登记的原稿及 `assets/images/` → 新 `01-raw/`（原稿内容保持原样不变；未登记原稿放进 `00-inbox/` 重新入库）；
    - 旧 `wiki/` 中的五类页面 → 对应的 `02-wiki/{01-overview,02-concepts,03-entities,04-comparisons,05-sources}/`，并把各页 Frontmatter 中的 `sources:` 前缀从 `raw/` 更新为 `01-raw/`；
    - 迁入 `01-raw/.manifest.json`：把 `source_path` 前缀从 `raw/` 更新为 `01-raw/`，同时把 `pages_created` / `pages_updated` 中的旧 `wiki/` 路径同步更新为 `02-wiki/{01-overview,02-concepts,03-entities,04-comparisons,05-sources}/`，保留既有 SHA256 哈希；
-   - 迁入 `02-wiki/log.md`：保留原有时间顺序，把 `- Raw:` 与 `no material:` 后的旧路径前缀从 `raw/` 更新为 `01-raw/`；
+   - 迁入 `02-wiki/log.md`：保留原有时间顺序，把日志中所有原文路径（`- Raw:` 行、`ingest` 标题行与 `no material:` 之后）的前缀从 `raw/` 更新为 `01-raw/`；
    - 迁入 `02-wiki/index.md`：按新框架固定顺序将五个二级标题及所属条目重排为 `## 综述`、`## 概念`、`## 实体`、`## 比较`、`## 来源`。
 4. **更新客户端设置**：在 Obsidian 中把附件路径改为 `01-raw/assets/images`，在 Web Clipper 中把保存位置改为 `00-inbox`，若使用关系图谱或 Galaxy View，同步更新 `path:` 分组。
-5. **验收并重建 QMD**：运行 `python3 scripts/verify_wiki.py` 确认 `fail=0`；如启用了 QMD，在新 Vault 中运行 `python3 scripts/wiki_qmd.py setup` 重建索引。确认一切无误后再清理旧备份。
+5. **验收并重建 QMD**：运行 `python3 scripts/verify_wiki.py` 确认 `fail=0`，再核对顶层 `01-raw/` 原稿数与 manifest 条目数一致、五类页面总数与旧库一致（空骨架本身也能 `fail=0`，通过校验不代表内容已全部迁入）；如启用了 QMD，在新 Vault 中运行 `python3 scripts/wiki_qmd.py setup` 重建索引。确认一切无误后再清理旧备份。
 
 </details>
 
