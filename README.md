@@ -20,8 +20,7 @@
 
 [Four Core Folders](#four-core-folders) · [Data and Privacy Boundaries](#data-and-privacy-boundaries) · [Quick Setup](#quick-setup) · [First Run](#first-run) · [Full User Guide](user-guide.en.md)
 
-> [!NOTE]
-> **Language & Runtime Contract**: Full English documentation is available here and in [user-guide.en.md](user-guide.en.md). The default agent workflows (`.agents/`), Obsidian review board (`review-board.base`), and validator-checked `02-wiki/index.md` section headings currently use Chinese literals (listed in [Required Runtime Literals](user-guide.en.md#required-runtime-literals)). Keep those literals intact when running the built-in validator.
+> ℹ️ **Note — Language & Runtime Contract**: Full English documentation is available here and in [user-guide.en.md](user-guide.en.md). The default agent workflows (`.agents/`), Obsidian review board (`review-board.base`), and validator-checked `02-wiki/index.md` section headings currently use Chinese literals (listed in [Required Runtime Literals](user-guide.en.md#required-runtime-literals)). Keep those literals intact when running the built-in validator.
 
 Maintaining a personal wiki by hand breaks down under upkeep overhead, while query-time RAG workflows (uploading files for one-off Q&A) retrieve chunks per question and rarely turn what you read into a durable, cross-linked structure.
 
@@ -33,8 +32,7 @@ Inspired by Andrej Karpathy's [LLM Wiki concept](https://gist.github.com/karpath
 
 The workflow rules live in [AGENTS.md](AGENTS.md) and `.agents/`, backed by zero-dependency Python verification scripts. Any local AI coding agent that can read project instructions, edit local files, and run Python commands (such as Antigravity, Claude Code, Codex, Grok Build, OpenCode, DeepSeek Harness, WorkBuddy, Kimi Code, or GLM clients) works alongside Obsidian. On first use, confirm that your agent has loaded `AGENTS.md` from the repository root.
 
-> [!TIP]
-> **Prefer a guided setup?** Hand the English section of `README.md` to your AI agent and ask it to walk you through environment checks and initialization. Keep Obsidian UI settings manual inside the Obsidian app—do not let an agent edit `.obsidian/` while Obsidian is running.
+> 💡 **Tip — Prefer a guided setup?** Hand the English section of `README.md` to your AI agent and ask it to walk you through environment checks and initialization. Keep Obsidian UI settings manual inside the Obsidian app—do not let an agent edit `.obsidian/` while Obsidian is running.
 
 ## Four Core Folders
 
@@ -49,7 +47,8 @@ The workflow rules live in [AGENTS.md](AGENTS.md) and `.agents/`, backed by zero
 
 ## Data and Privacy Boundaries
 
-> [!IMPORTANT]
+> ❗ **Important**
+>
 > - **Git ignore boundary**: `.gitignore` excludes personal content inside `00-inbox/`, `01-raw/`, `02-wiki/`, and `03-outputs/`, along with the three local tracking files (`.manifest.json`, `index.md`, `log.md`), `.obsidian/`, and `.trash/`. Remember that `.gitignore` never removes already-tracked files or past Git history—never run `git add -f` on personal notes, and always check `git status` before pushing to a public remote.
 > - **External service boundary**: When you use cloud AI agents, the Web Clipper interpreter, or cloud sync services, the content you process is transmitted to those providers. Review their privacy terms before enabling automatic processing.
 
@@ -179,8 +178,7 @@ Licensed under the [MIT License](LICENSE). Third-party product names and remote 
 
 整套工作流写在仓库根目录的 [AGENTS.md](AGENTS.md) 与 `.agents/` 中，搭配零第三方依赖的 Python 本地校验脚本运行。只要你使用的本地 AI Agent 支持读取项目规则、读写本地文件并执行 Python 命令（例如 Antigravity、Claude Code、Codex、Grok Build、OpenCode、DeepSeek Harness、WorkBuddy、Kimi Code、GLM 等客户端），都可以配合 Obsidian 使用；首次使用时请确认 Agent 已读取根目录的 `AGENTS.md`。
 
-> [!TIP]
-> **不想自己逐条看文档？** 可以把这份 `README.md` 交给你的 AI Agent，让它带着你检查环境并跑完初始化自检。Obsidian 界面里的设置仍需由你在客户端中手动修改，不要让 AI 直接改写运行中的 `.obsidian/`。
+> 💡 **提示：不想自己逐条看文档？** 可以把这份 `README.md` 交给你的 AI Agent，让它带着你检查环境并跑完初始化自检。Obsidian 界面里的设置仍需由你在客户端中手动修改，不要让 AI 直接改写运行中的 `.obsidian/`。
 
 ## 四个核心文件夹
 
@@ -195,7 +193,8 @@ Licensed under the [MIT License](LICENSE). Third-party product names and remote 
 
 ## 数据与隐私边界
 
-> [!IMPORTANT]
+> ❗ **重要**
+>
 > - **Git 忽略边界**：仓库默认通过 `.gitignore` 忽略 `00-inbox/`、`01-raw/`、`02-wiki/`、`03-outputs/` 内的个人内容、三份本地记录文件（`.manifest.json`、`index.md`、`log.md`）以及 Obsidian 的 `.obsidian/` 和 `.trash/`。`.gitignore` 不会撤回已被 Git 跟踪的文件或历史提交；请勿对个人知识执行 `git add -f`，向公开远程推送前请先检查 `git status`。
 > - **外部服务数据流向**：使用云端 AI Agent、Web Clipper 解释器或第三方同步服务时，你选中处理的内容会发送到对应服务商，请按自身隐私需求评估后再开启。
 
