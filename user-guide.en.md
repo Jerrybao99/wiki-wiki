@@ -72,7 +72,7 @@ Right before running `ingest`, do a quick source-quality pass inside `00-inbox/`
   - **Transcripts, meeting notes, and chat logs**: Do light mechanical cleanup first (normalize speaker labels, merge broken lines, restore basic punctuation), and leave filler removal and synthesis to `ingest` (for video transcripts, see the Web Clipper template below).
   - **Sensitive internal material**: Redact secrets and personal data before archiving into `01-raw/` and locking the SHA256 hash.
 - **Add context around short excerpts**: Before ingesting a standalone quote or snippet, add 2–3 sentences explaining the context and why you saved it—without altering the quoted sentence itself.
-- **Read structured courses in order first**: For textbooks, step-by-step tutorials, or long video courses, learning linearly from the author is usually faster. Use the atomic wiki afterward for review, synthesis, and cross-referencing.
+- **Read structured courses and condensed guides directly first**: For textbooks, step-by-step courses, long videos, or already tightly distilled tutorials and handbooks, reading the original end to end to digest it yourself—and then ingesting it into the wiki for review, cross-linking, and retrieval—usually works better than splitting it into atomic pages up front.
 
 ### 2. Guided Ingest
 
