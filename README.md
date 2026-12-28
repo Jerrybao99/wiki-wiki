@@ -12,7 +12,7 @@
 # wiki-wiki
 
 <p>
-  <img src="https://img.shields.io/badge/License-MIT-d96b38?style=flat-square" alt="License: MIT">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-d96b38?style=flat-square" alt="License: MITNC-1.1 (No Capture)"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B%20(Zero%20Deps)-2563eb?style=flat-square" alt="Python 3.10+ Zero Dependencies">
   <img src="https://img.shields.io/badge/Obsidian-Vault-5b5bd6?style=flat-square" alt="Obsidian Vault">
   <img src="https://img.shields.io/badge/Agent-Local%20Coding%20Agents-0f9d76?style=flat-square" alt="Local AI Coding Agents">
@@ -50,7 +50,7 @@ The workflow rules live in [AGENTS.md](AGENTS.md) and `.agents/`, backed by zero
 > ❗ **Important**
 >
 > - **Git ignore boundary**: `.gitignore` excludes personal content inside `00-inbox/`, `01-raw/`, `02-wiki/`, and `03-outputs/`, along with the three local tracking files (`.manifest.json`, `index.md`, `log.md`), `.obsidian/`, and `.trash/`. Remember that `.gitignore` never removes already-tracked files or past Git history—never run `git add -f` on personal notes, and always check `git status` before pushing to a public remote.
-> - **External service boundary**: When you use cloud AI agents, the Web Clipper interpreter, or cloud sync services, the content you process is transmitted to those providers. Review their privacy terms before enabling automatic processing.
+> - **External service boundary**: When you use cloud AI agents, the Web Clipper interpreter, or cloud sync services, the content you process is transmitted to those providers. Review their privacy terms before enabling automatic processing. Client examples indicate technical compatibility only. Before submitting framework content to third-party AI services, review their retention and training settings and see [LICENSE](LICENSE) §2(d).
 
 ## Quick Setup
 
@@ -143,7 +143,11 @@ Daily workflows, content reliability safeguards, review checklists, verification
 
 Built on Andrej Karpathy's [LLM Wiki concept](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and adapted from several community implementations (see [Design Origins and Reference Repositories](user-guide.en.md#design-origins-and-reference-repositories) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-Licensed under the [MIT License](LICENSE). Third-party product names and remote badge graphics remain the property of their respective owners, are excluded from this repository's MIT License, and are cited solely for compatibility context without implying endorsement. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for AI-assisted visual asset disclosures.
+This framework is distributed under the [MIT + No Capture License (MITNC-1.1)](LICENSE), a source-available license that does not meet the OSI Open Source Definition. `NC` stands for **No Capture**—commercial use is permitted for non-Excluded Parties subject to the license terms. This license applies to framework materials distributed with this repository to the extent of the maintainer's rights; personal notes and independent works merely stored in the vault folders do not automatically inherit it.
+
+Under Section 2(d), independent non-Excluded users may submit covered material to their chosen AI services for their own non-Excluded purposes, while the license limits what those services may do with the submitted material. See Section 1 for redistribution and notice requirements. Earlier versions released under the MIT License remain subject to their original terms; this licensing change is not retroactive.
+
+Upstream code retains its original license. Third-party product names and remote badge graphics remain the property of their respective owners and are excluded from this repository's MITNC-1.1 license; they are cited solely for identification and compatibility context without implying endorsement. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for upstream attributions and AI-assisted visual asset disclosures.
 
 </details>
 
@@ -160,7 +164,7 @@ Licensed under the [MIT License](LICENSE). Third-party product names and remote 
 # wiki-wiki
 
 <p>
-  <img src="https://img.shields.io/badge/License-MIT-d96b38?style=flat-square" alt="License: MIT">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-d96b38?style=flat-square" alt="许可：MITNC-1.1（No Capture）"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B%20(Zero%20Deps)-2563eb?style=flat-square" alt="Python 3.10+ 零第三方依赖">
   <img src="https://img.shields.io/badge/Obsidian-Vault-5b5bd6?style=flat-square" alt="Obsidian Vault">
   <img src="https://img.shields.io/badge/Agent-Local%20Coding%20Agents-0f9d76?style=flat-square" alt="支持本地 AI Agent">
@@ -196,7 +200,7 @@ Licensed under the [MIT License](LICENSE). Third-party product names and remote 
 > ❗ **重要**
 >
 > - **Git 忽略边界**：仓库默认通过 `.gitignore` 忽略 `00-inbox/`、`01-raw/`、`02-wiki/`、`03-outputs/` 内的个人内容、三份本地记录文件（`.manifest.json`、`index.md`、`log.md`）以及 Obsidian 的 `.obsidian/` 和 `.trash/`。`.gitignore` 不会撤回已被 Git 跟踪的文件或历史提交；请勿对个人知识执行 `git add -f`，向公开远程推送前请先检查 `git status`。
-> - **外部服务数据流向**：使用云端 AI Agent、Web Clipper 解释器或第三方同步服务时，你选中处理的内容会发送到对应服务商，请按自身隐私需求评估后再开启。
+> - **外部服务数据流向**：使用云端 AI Agent、Web Clipper 解释器或第三方同步服务时，你选中处理的内容会发送到对应服务商，请按自身隐私需求评估后再开启。客户端示例仅说明技术兼容性。向第三方 AI 服务提交本框架内容时，请核对其数据留存与训练设置，并参阅 [LICENSE](LICENSE) §2(d)。
 
 ## 快速配置
 
@@ -289,6 +293,10 @@ AI 会先扫索引再通读相关页面溯源作答，并把库内结论与库�
 
 本项目基于 Andrej Karpathy 的 [LLM Wiki 构想](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，并参考改造了多个社区实践方案（详见 [设计来源与参考仓库](user-guide.md#设计来源与参考仓库) 与 [第三方许可声明](THIRD_PARTY_NOTICES.md)）。
 
-采用 [MIT License](LICENSE) 开源。文中提及的第三方产品名称与远程徽章资源归各自权利人所有，不在本仓库 MIT 许可范围内，仅用于说明用途与兼容性，不代表官方背书；头图视觉素材的 AI 辅助生成说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+本框架采用 [MIT + No Capture License（MITNC-1.1）](LICENSE)，属于源码可用许可，不符合 OSI 开源定义。`NC` 指 **No Capture（防止知识攫取）**，并非禁止商用，未被排除的主体可在遵守许可条款的前提下商用。本许可适用于随仓库发布且维护者有权许可的框架材料；仅因使用本框架而存入知识目录的个人资料与独立创作内容，不会自动适用本许可。
+
+根据许可 §2(d)，独立且未被排除的用户可为自身非排除目的，将受覆盖材料提交给自选 AI 服务；许可对服务商处理这些材料的权限另有限定。再分发与声明保留要求见 §1。此前已按 MIT License 发布的版本继续适用其原有许可，本次变更不追溯既往发布。
+
+上游代码保留其原有许可。文中提及的第三方产品名称与远程徽章资源归各自权利人所有，不在本仓库 MITNC-1.1 许可范围内，仅用于识别与说明兼容性，不代表官方背书；上游归属与头图视觉素材的 AI 辅助生成说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 </details>
