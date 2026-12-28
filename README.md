@@ -40,7 +40,7 @@ The workflow rules live in [AGENTS.md](AGENTS.md) and `.agents/`, backed by zero
   <img src="./.github/assets/pipeline-en.svg" width="100%" alt="Four-folder pipeline: 00-inbox for quick capture, 01-raw for read-only archive with SHA256 verification on originals, 02-wiki for AI-maintained interlinked notes, 03-outputs for on-demand deliverables">
 </p>
 
-- `00-inbox/` (Inbox): Temporary drop zone for web clips, rough notes, and unprocessed PDFs. Trim clutter and add missing source metadata before ingest—no manual restructuring or chunking needed, as AI handles synthesis and cross-linking in `02-wiki/`.
+- `00-inbox/` (Inbox): Temporary drop zone for web clips, rough notes, and unprocessed PDFs. Before archiving into `01-raw/`, do a basic quality pass—filter out fluff or duplicate reposts, trim clutter, and add missing source metadata—without manually editing, restructuring, or chunking the text, as AI handles synthesis and cross-linking in `02-wiki/`.
 - `01-raw/` (Read-Only Archive): Read-only archive for original sources, bucketed by `YYYY/MM/` by default. Archived `*.md` and `*.pdf` files are hashed with SHA256 in `.manifest.json` so validation detects unexpected edits; image attachments live separately in `01-raw/assets/images/`.
 - `02-wiki/` (Structured Wiki): Interlinked Markdown pages maintained by AI across five page types, paired with `index.md` and `log.md`.
 - `03-outputs/` (On-Demand Deliverables): Reports, handbooks, Marp slide decks, or Canvas boards synthesized from `02-wiki/` when a topic matures.
@@ -186,7 +186,7 @@ Licensed under the [MIT License](LICENSE). Third-party product names and remote 
   <img src="./.github/assets/pipeline.svg" width="100%" alt="四个文件夹流转：00-inbox 随手收集、01-raw 只读归档并检测原稿 SHA256、02-wiki AI 编织、03-outputs 按需交付；人类负责选源、核验、提问，AI 负责归档、互链、校验">
 </p>
 
-- `00-inbox/`（收件箱）：临时存放网页剪藏、零散笔记和待处理 PDF，降低收集门槛；入库前只需无损去杂讯、补来源元数据，不必手工重组或切块正文，语义拆解与关联由 AI 在 `02-wiki/` 编译完成。
+- `00-inbox/`（收件箱）：临时存放网页剪藏、零散笔记和待处理 PDF，降低收集门槛；归档进 `01-raw/` 前做一次基础质量把关——筛掉水文和重复转发、无损去杂讯并补齐来源元数据即可，不必手工精编、重组或切块，语义拆解与关联由 AI 在 `02-wiki/` 编译完成。
 - `01-raw/`（原文归档）：默认按 `YYYY/MM/` 时间分桶归档原稿，登记 SHA256 哈希以便校验检测改动；图片附件单独存放在 `01-raw/assets/images/`。
 - `02-wiki/`（结构化知识页）：由 AI 维护综述、概念、实体、比较、来源五类互联页面，并同步本地 `index.md` 与 `log.md`。
 - `03-outputs/`（按需成品）：主题成熟后基于 `02-wiki/` 生成报告、手册、Marp 幻灯片或 Canvas 白板。
