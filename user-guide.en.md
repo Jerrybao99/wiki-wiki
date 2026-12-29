@@ -187,6 +187,8 @@ No client-specific slash commands are required. Ask naturally, and any agent tha
 
 ## Local Verification and Troubleshooting
 
+All knowledge workflows and content synthesis are driven by your AI agent following the Markdown rules in `.agents/`. The Python code under `scripts/` stays focused on verifying that the agent followed the schema and kept tracking files intact—plus optionally improving retrieval accuracy via `wiki_qmd.py`.
+
 All three verification scripts use Python 3.10+ standard library only and accept `--root <path>`:
 
 ```bash
