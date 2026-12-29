@@ -81,7 +81,7 @@ Right before running `ingest` and archiving into `01-raw/`, do a basic quality p
 
 Ask your AI agent in plain language to ingest a file from `00-inbox/`.
 
-It hashes the file to check for duplicates and runs a pre-flight check for undownloaded remote images, missing translations, or web-clipper clutter. Once cleared, it moves the file into `01-raw/`, reads the full text (plus any referenced images), and sends you a short list of key takeaways and proposed `02-wiki/` pages. **Only after you confirm or adjust the scope** does it write pages, update `index.md` and `log.md`, run `verify_wiki.py` (must be 0 FAIL) and `check_evidence.py`, and run `wiki_qmd.py sync` if QMD is installed.
+It hashes the file to check for duplicates and runs a pre-flight check for undownloaded remote images, missing translations, or web-clipper clutter. Once cleared, it moves the file into `01-raw/`, reads the full text (plus any referenced images), and sends you a short list of key takeaways and proposed `02-wiki/` pages. **Only after you confirm or adjust the scope** does it write pages, update `index.md` and `log.md`, run `verify_wiki.py` (must be 0 FAIL) and `check_evidence.py`, and run `wiki_qmd.py sync` if QMD is installed. Finally, it lists the newly created or updated pages and reminds you to review and check them off in [review-board.base](review-board.base); an ingest wraps up once you finish that review or choose to batch-review later.
 
 - **Obsidian CLI vs. shell move**: When Obsidian is running with CLI enabled (**Settings → Command line interface**), the agent uses `obsidian move/rename` so Obsidian updates links automatically. If Obsidian is open without CLI enabled, the agent pauses and asks you to enable CLI, move the file inside Obsidian, or close Obsidian before falling back to shell move commands.
 - **Skip word-for-word reading on routine clips**: For news, essays, and reference clips, spending 30 seconds reviewing the agent's takeaways and page plan is usually enough.
@@ -89,7 +89,9 @@ It hashes the file to check for duplicates and runs a pre-flight check for undow
 
 ### 3. Review Board
 
-Every `02-wiki/` page created or edited by AI starts with `reviewed: false`. Periodically open [review-board.base](review-board.base), read through unreviewed pages, and check the **已核验 (Reviewed)** box (or set `reviewed: true` in frontmatter) once verified.
+Every `02-wiki/` page created or edited by AI starts with `reviewed: false`. After the end-of-ingest reminder, open [review-board.base](review-board.base), read through the unreviewed pages, and check the **已核验 (Reviewed)** box (or set `reviewed: true` in frontmatter)—or leave them for a later batch review.
+
+- **Only edited pages reset**: Ingesting an unrelated source never resets older, already-reviewed pages. An existing page returns to the unreviewed list only when `ingest`, `migrate`, or `lint` actually edits its body or frontmatter (even a path update in `sources`).
 
 - **Do not outsource comprehension**: Let AI handle filing and linking, not your own understanding. Reviewing the board regularly reinforces what you read and surfaces prompt/style issues early so you can adjust `.agents/`.
 
@@ -160,7 +162,7 @@ No client-specific slash commands are required. Ask naturally, and any agent tha
 
 | Task | Example Prompt | What the Agent Does & Guardrails |
 | :-- | :-- | :-- |
-| **Single / Batch Ingest** | "Ingest the article I just put in `00-inbox/`." or "Scan `00-inbox/` and list what is worth ingesting." | Pre-checks and archives raw sources, presents takeaways and a page plan, waits for your confirmation before writing `02-wiki/`, and runs `verify_wiki.py` + `check_evidence.py`. Low-value items can stop cleanly via `no material`. |
+| **Single / Batch Ingest** | "Ingest the article I just put in `00-inbox/`." or "Scan `00-inbox/` and list what is worth ingesting." | Pre-checks and archives raw sources, shares takeaways and a page plan, waits for your confirmation before writing `02-wiki/` and running checks, then lists the unreviewed pages for sign-off in `review-board.base`. Low-value items can stop cleanly via `no material`. |
 | **Query, Write-Back & Archive** | "Compare approach A and B using my wiki." / "Save that comparison as a wiki page." / "Archive `[[综述_xxx]]` as a snapshot." | Triggers on vault questions (not casual chat), logs to `log.md`, and runs `verify_wiki.py`. Saving a new page or setting `status: archived` always requires your approval. |
 | **Health Check (Lint)** | "Run a full lint check on my wiki." | **Manual only** (never auto-runs; suggested every ~5 ingests). Runs all three scripts, auto-fixes Tier A issues, reports Tier B suspects, and asks before touching Tier C items. |
 | **Rename / Merge / Split (`migrate`)** | "Rename `[[概念_旧名]]` to `[[概念_新名]]`." or "Propose how to merge these two duplicate pages." | Isolated from ingest/lint, requires approval, checks whether `01-raw/` links to the page first, prefers Obsidian CLI for link updates, and resets `reviewed: false` on all AI-edited pages. |

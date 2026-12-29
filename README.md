@@ -101,7 +101,7 @@ Open the repository in your local AI agent and confirm it has read [AGENTS.md](A
 
 > Please ingest the article I just saved in `00-inbox/`.
 
-The agent hashes the file for deduplication, checks for remote images or web-clipper clutter, archives the original into `01-raw/`, and presents key takeaways plus a proposed page list. It waits for your confirmation before writing to `02-wiki/` and running verification. A typical first ingest produces:
+The agent hashes the file for deduplication, checks for remote images or web-clipper clutter, archives the original into `01-raw/`, and shares key takeaways plus a proposed page list. Only after you confirm does it write to `02-wiki/`, run verification, and list the unreviewed pages for sign-off in [review-board.base](review-board.base). A typical first ingest produces:
 
 ```text
 01-raw/
@@ -251,7 +251,7 @@ python scripts/verify_wiki.py --init
 
 > 帮我把收件箱里刚存的那篇文章入库一下。
 
-AI 会先查重并检查远程配图、译文和剪藏杂讯，将原文只读归档后向你汇报要点与拟改清单，等你确认再写入 `02-wiki/` 并执行校验。一次典型入库后，本机新增或更新的文件如下：
+AI 会先查重并检查远程配图、译文和剪藏杂讯，将原文只读归档后向你汇报要点与拟改清单。等你确认后，它才会写入 `02-wiki/`、跑完校验，并列出待核验页面提醒你到 [review-board.base](review-board.base) 审阅打勾。一次典型入库后，本机新增或更新的文件如下：
 
 ```text
 01-raw/

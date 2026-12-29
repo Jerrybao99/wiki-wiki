@@ -54,10 +54,11 @@
    - 在 `02-wiki/log.md` 底部追加：
      `## [YYYY-MM-DD] ingest | <标题>`、`- Raw: 01-raw/<归档相对路径>`、`- 新建: [[a]], [[b]]`、`- 更新: [[c]]`。
    - 将 `01-raw/.manifest.json` 对应条目更新为 `status: "ingested"`，填入 `ingested_at`、`pages_created`、`pages_updated`。
-8. **自检**：
+8. **自检与移交核验**：
    - 运行 `python3 scripts/verify_wiki.py`，必须 0 FAIL（退出码 0）。
    - 运行 `python3 scripts/check_evidence.py <本次新建与更新的页面>`，逐条判断可疑项，确属写错当场修正；PDF 来源确认归入人工核查项。
    - 若本次完成后累计达到 5 次 ingest，顺带提醒用户可以安排一次 `lint`。
+   - **移交看板审阅**：列出本次新建与更新的全部待核验（`reviewed: false`）页面清单，说明本篇已落盘、正等待人工核验，提醒用户打开根目录 `review-board.base`（「未核验」视图）通读验收并勾选 `reviewed: true`（或直接提出修改意见）；经用户核验打勾（或明确告知延后集中审阅）后，本篇入库才算真正结束。
 
 ### `no material` 止损分支
 
@@ -66,7 +67,7 @@
 ### 批量模式（按需）
 
 - 先扫描待处理清单，每篇给出一句话价值判断与处理建议（如直接入库、建议先自己通读消化再入库的高浓缩教程或系统教材、或疑似干货不足），由用户圈选范围。
-- 对用户确认的篇目**逐篇顺序执行**单篇步骤 1–8，每篇独立完成校验与记账，不并行混合写入多篇资料。
+- 对用户确认的篇目**逐篇顺序执行**单篇步骤 1–8，每篇独立完成校验与记账，不并行混合写入多篇资料；全部落盘后统一汇总待核验页面清单，提醒用户前往 `review-board.base` 审阅确认。
 
 ---
 
@@ -84,7 +85,8 @@
 - 每篇入库必须依次完成以下收尾动作才算结束：
   1. 确认 `01-raw/.manifest.json`、`02-wiki/index.md`、`02-wiki/log.md` 已同步更新；
   2. 运行 `python3 scripts/verify_wiki.py` 确认 0 FAIL，并对新建/更新页面运行 `python3 scripts/check_evidence.py`；
-  3. **条件同步语义索引**：运行 `python3 scripts/wiki_qmd.py sync`（未安装 `.qmd/` 时自动输出 `[qmd:skip]` 并以退出码 `0` 跳过；若用户明确选择仅 BM25 检索、未启用向量模型，改为运行 `python3 scripts/wiki_qmd.py sync --no-embed`，不自动触发向量生成；若已安装但同步失败须响亮告警并给出恢复命令，绝不回滚已落盘的知识页）。
+  3. **条件同步语义索引**：运行 `python3 scripts/wiki_qmd.py sync`（未安装 `.qmd/` 时自动输出 `[qmd:skip]` 并以退出码 `0` 跳过；若用户明确选择仅 BM25 检索、未启用向量模型，改为运行 `python3 scripts/wiki_qmd.py sync --no-embed`，不自动触发向量生成；若已安装但同步失败须响亮告警并给出恢复命令，绝不回滚已落盘的知识页）；
+  4. **移交看板人工核验**：向用户列出本次新建/更新的待核验（`reviewed: false`）页面清单，说明当前处于「已落盘、待人工核验」状态，提示打开 `review-board.base` 审阅并勾选 `reviewed: true`（或提出修改意见），待用户核验打勾（或明确延后集中审阅）才算真正结束本篇入库。
 
 ---
 
