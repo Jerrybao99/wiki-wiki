@@ -22,7 +22,7 @@
 
 ### 2. 执行人工判断维度扫描
 
-结合 `02-wiki/index.md` 和页面全文检查语义问题。反链、标签与属性优先用 `obsidian-cli` 查询，不可用时改用本地全文检索。
+结合 `02-wiki/index.md` 和页面全文检查语义问题。反链、标签与属性优先用 [`obsidian-cli`](../skills/obsidian-cli/SKILL.md) 查询，不可用时改用本地全文检索。
 
 - **跨页矛盾**：不同页面对同一事实或观点给出冲突表述，但尚未加 `> [!contradiction]` 与 `"矛盾"` 标签。
 - **过时表述**：已被新入库资料推翻、但旧页未补 `> **Status: Outdated (YYYY-MM-DD)**` 的内容。

@@ -60,7 +60,7 @@ After cloning and running `python3 scripts/verify_wiki.py --init`, daily work cy
 
 Follow one simple rhythm here: **capture with zero friction, and do a light quality pass only right before ingest**.
 
-Drop useful web pages, PDFs, or rough thoughts straight into `00-inbox/` without formatting, filing, or tagging in the moment—keep clipping effortless: save web pages via **Obsidian Web Clipper**, drag in PDFs, or paste a URL to an agent with the `defuddle` skill installed. After clipping a web page, run the Obsidian attachment-download shortcut to save remote images locally into `01-raw/assets/images/` (`Cmd+Shift+D` / `Ctrl+Shift+D` recommended).
+Drop useful web pages, PDFs, or rough thoughts straight into `00-inbox/` without formatting, filing, or tagging in the moment—keep clipping effortless: save web pages via **Obsidian Web Clipper**, drag in PDFs, or paste a URL to your agent using the bundled [`defuddle`](.agents/skills/defuddle/SKILL.md) skill. After clipping a web page, run the Obsidian attachment-download shortcut to save remote images locally into `01-raw/assets/images/` (`Cmd+Shift+D` / `Ctrl+Shift+D` recommended).
 
 Right before running `ingest` and archiving into `01-raw/`, do a basic quality pass inside `00-inbox/` by source type—**the goal is a reliable baseline of source quality, not heavy manual editing, token-length chunking, or hand-splitting into atomic cards** (AI handles semantic synthesis, merging, and cross-linking when compiling into `02-wiki/`):
 
@@ -216,12 +216,13 @@ These three settings match the [quick setup instructions](README.md#quick-setup)
 1. **Enable Obsidian CLI**: **Settings → Command line interface** → enable and register the CLI so agents can use `obsidian move/rename` while Obsidian is open.
 2. **Hotkey for downloading remote images**: **Settings → Hotkeys** → search **Download attachments for current file** (`editor:download-attachments`) and bind it to `Cmd+Shift+D` / `Ctrl+Shift+D`.
 3. **Obsidian Sync boundaries (if used)**: Dotfolders and dotfiles are excluded by default; add `scripts/` under **Settings → Sync → Excluded folders**. Remember that **`01-raw/.manifest.json` is not synced by Obsidian Sync**—sync or back it up separately across devices.
+4. **Bundled official Obsidian skills & updates**: `.agents/skills/` bundles the official skills from [`obsidianmd/obsidian-skills`](https://github.com/obsidianmd/obsidian-skills), covering [`obsidian-cli`](.agents/skills/obsidian-cli/SKILL.md), [`obsidian-bases`](.agents/skills/obsidian-bases/SKILL.md), [`obsidian-markdown`](.agents/skills/obsidian-markdown/SKILL.md), [`defuddle`](.agents/skills/defuddle/SKILL.md), [`json-canvas`](.agents/skills/json-canvas/SKILL.md), [`obsidian-headless`](.agents/skills/obsidian-headless/SKILL.md), and [`knap`](.agents/skills/knap/SKILL.md) (MIT license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Sync `.agents/skills/` from upstream as Obsidian CLI, Bases, and Canvas evolve so local instructions stay current.
 
 ### Web Clipper Setup
 
 - **Save location**: `00-inbox/` (ignored by `.gitignore` by default).
 - **Keep default properties and skip manual topic tags**: Leave Web Clipper's frontmatter intact, keep `tags` empty or `clippings`, and let the AI assign consistent topic tags during ingest.
-- **URL capture without switching browsers**: Send a URL directly to your agent and ask it to fetch clean Markdown into `00-inbox/` via `defuddle` (requires installing the global Obsidian plugin skills in your agent client; not bundled in this repo).
+- **URL capture without switching browsers**: Send a URL directly to your agent to fetch clean Markdown into `00-inbox/` via the bundled [`defuddle`](.agents/skills/defuddle/SKILL.md) skill (install the `defuddle` CLI locally on demand; see the section above for upstream updates).
 
 <details>
 <summary>Expand: Video Subtitle Extraction Template Reference (Bilibili / YouTube)</summary>
@@ -284,7 +285,7 @@ Reference color groups (compatible with `.obsidian/graph.json` `colorGroups`):
 
 ### Built-In Canvas Boards
 
-No third-party plugin is needed. Ask your agent to generate a `.canvas` topic map in `03-outputs/` when needed (automatic generation requires the global `json-canvas` skill in your agent client; not bundled in this repo).
+No third-party plugin is needed. Ask your agent to generate a `.canvas` topic map in `03-outputs/` using the bundled [`json-canvas`](.agents/skills/json-canvas/SKILL.md) skill from [`obsidianmd/obsidian-skills`](https://github.com/obsidianmd/obsidian-skills) (sync from upstream as noted above).
 
 ### QMD Local Semantic Search
 

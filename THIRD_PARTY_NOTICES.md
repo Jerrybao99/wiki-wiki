@@ -36,6 +36,38 @@ SOFTWARE.
 
 Upstream-derived portions remain governed by the original MIT License above; original additions and modifications by this repository's maintainer are licensed under MITNC-1.1 to the extent of the maintainer's rights.
 
+## Bundled Third-Party Agent Skills
+
+### obsidianmd/obsidian-skills
+
+- **Source**: <https://github.com/obsidianmd/obsidian-skills> (commit `43d0e1f`)
+- **License**: MIT License
+- **Usage in this repository**: Official Obsidian skills vendored verbatim under `.agents/skills/` (`defuddle`, `json-canvas`, `knap`, `obsidian-bases`, `obsidian-cli`, `obsidian-headless`, `obsidian-markdown`). These files remain governed by the original MIT License below and are excluded from this repository's MITNC-1.1 license.
+
+```text
+MIT License
+
+Copyright (c) 2026 Steph Ango (@kepano)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Conceptual References
 
 The following public projects inspired high-level workflow and architectural ideas documented in `user-guide.md` and `user-guide.en.md`. No source files or template text from these projects are included in the current framework distribution:

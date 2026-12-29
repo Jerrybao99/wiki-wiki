@@ -88,15 +88,15 @@ updated: 2026-12-23
 
 ## 7. 可选工具与能力
 
-以下工具和技能不随仓库安装，使用前先检查可用性。
+`.agents/skills/` 收录了来自官方仓库 [`obsidianmd/obsidian-skills`](https://github.com/obsidianmd/obsidian-skills)（MIT 许可）的 Obsidian 技能集。建议随 Obsidian 升级定期从上游同步更新；涉及外部命令行工具的能力仍需本机安装，使用前先检查可用性。
 
 | 能力 | 优先使用 | 不可用时 |
 | --- | --- | --- |
-| 双链、标签、属性查询 | `obsidian-cli` | 本地全文检索 |
-| 看板维护 | `obsidian-bases` | 参考现有看板与官方语法 |
-| Markdown 编写 | `obsidian-markdown` | 遵循仓库模板与排版规范 |
-| 网页抓取 | `defuddle` | 提示使用 Web Clipper 或提供原文 |
-| Canvas 生成 | `json-canvas` | 说明缺少该技能 |
+| 双链、标签、属性查询 | [`obsidian-cli`](.agents/skills/obsidian-cli/SKILL.md) | 本地全文检索 |
+| 看板维护 | [`obsidian-bases`](.agents/skills/obsidian-bases/SKILL.md) | 参考现有看板与官方语法 |
+| Markdown 编写 | [`obsidian-markdown`](.agents/skills/obsidian-markdown/SKILL.md) | 遵循仓库模板与排版规范 |
+| 网页抓取 | [`defuddle`](.agents/skills/defuddle/SKILL.md) | 提示使用 Web Clipper 或提供原文 |
+| Canvas 生成 | [`json-canvas`](.agents/skills/json-canvas/SKILL.md) | 说明缺少该技能 |
 
 入库和迁移时优先用 `obsidian move` 或 `obsidian rename`。Obsidian 运行中且 CLI 不可用时暂停，提示用户启用 CLI、在应用内手动移动或关闭应用。仅在 Obsidian 未运行时可用系统命令移动，随后立即运行 `verify_wiki.py`。
 

@@ -47,7 +47,7 @@
 
 这一步把握一个节奏：**零门槛收集，准备入库前再做轻度把关**。
 
-平时看到好资料或冒出想法，先随手丢进 `00-inbox/`，不用在收集当下排版、归类或打标签，先保证剪藏顺手：看网页用浏览器扩展 **Obsidian Web Clipper** 剪进来，有 PDF 直接拖进去，或者把链接发给已装 `defuddle` 技能的 AI 让它抓下来。剪藏完网页后，在 Obsidian 里按快捷键把远程图片下载到本地 `01-raw/assets/images/`（建议绑定 `Cmd+Shift+D` / `Ctrl+Shift+D`，配置见下文）。
+平时看到好资料或冒出想法，先随手丢进 `00-inbox/`，不用在收集当下排版、归类或打标签，先保证剪藏顺手：看网页用浏览器扩展 **Obsidian Web Clipper** 剪进来，有 PDF 直接拖进去，或者直接把链接发给 AI，调用仓库内置的 [`defuddle`](.agents/skills/defuddle/SKILL.md) 技能抓下来。剪藏完网页后，在 Obsidian 里按快捷键把远程图片下载到本地 `01-raw/assets/images/`（建议绑定 `Cmd+Shift+D` / `Ctrl+Shift+D`，配置见下文）。
 
 等真正准备入库（`ingest`）前，再在 `00-inbox/` 归档进 `01-raw/` 之前做一次基础信息处理与源头把关——**核心是保证来源具备基本质量，不需要手工精编，也不必按长度切块或拆成原子卡片**（语义拆解、融合与跨页关联由 AI 在 `02-wiki/` 编译完成）：
 
@@ -204,12 +204,13 @@ python3 scripts/check_style.py
 1. **开启 Obsidian CLI**：「设置 → 命令行界面」开启并注册 CLI，让 AI 在 Obsidian 运行时优先用 `obsidian move/rename` 维护双链。
 2. **绑定图片下载快捷键**：「设置 → 快捷键」搜「下载当前文件附件」（`editor:download-attachments`），建议绑成 `Cmd+Shift+D` / `Ctrl+Shift+D`，剪藏完网页按一下就能把远程图片落到 `01-raw/assets/images/`。
 3. **Obsidian Sync 同步边界（若使用）**：点目录和点文件默认不会同步，在「设置 → 同步 → 已排除的文件夹」里多排除一个 `scripts/` 就够了。`01-raw/` 正文、`02-wiki/`、`03-outputs/` 和 `review-board.base` 会正常同步，但 **`01-raw/.manifest.json` 不会随 Obsidian Sync 同步**——换机或双端维护时，请用私有仓库或网盘另行同步这个文件（已有原文的新设备不能靠 `--init` 生成空 manifest 来恢复历史登记）。
+4. **内置官方 Obsidian 技能与同步更新**：仓库的 `.agents/skills/` 目录已直接收录官方 [`obsidianmd/obsidian-skills`](https://github.com/obsidianmd/obsidian-skills) 技能集，涵盖 [`obsidian-cli`](.agents/skills/obsidian-cli/SKILL.md)、[`obsidian-bases`](.agents/skills/obsidian-bases/SKILL.md)、[`obsidian-markdown`](.agents/skills/obsidian-markdown/SKILL.md)、[`defuddle`](.agents/skills/defuddle/SKILL.md)、[`json-canvas`](.agents/skills/json-canvas/SKILL.md)、[`obsidian-headless`](.agents/skills/obsidian-headless/SKILL.md) 与 [`knap`](.agents/skills/knap/SKILL.md)（按原 MIT 许可保留，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）。这些技能对应 Obsidian 官方语法和命令行能力，建议随 Obsidian 版本升级定期从上游同步更新，避免本地说明滞后。
 
 ### Web Clipper 采集建议
 
 - **保存位置**：设成 `00-inbox/`（默认被 `.gitignore` 忽略，本地流转）。
 - **保留默认属性，先不细打标签**：导出的原生 Frontmatter 保持原样，`tags` 留空或者只写 `clippings`。不要在剪藏时硬套领域标签，主题标签统一交给 AI 在入库编译时整理。
-- **不想切浏览器时直接发链接**：把网页 URL 发给 AI，让它调用 `defuddle` 抓一份干净的 Markdown 放进 `00-inbox/`（`defuddle` 依赖 AI 客户端额外安装的全局 Obsidian 插件技能，不随仓库克隆自带）。
+- **不想切浏览器时直接发链接**：把网页 URL 发给 AI，让它调用内置的 [`defuddle`](.agents/skills/defuddle/SKILL.md) 技能抓一份干净的 Markdown 放进 `00-inbox/`（本机需按需安装 `defuddle` CLI 工具，技能更新方式见上节）。
 
 <details>
 <summary>展开查看：B 站 / YouTube 字幕提取模板参考（本机实践）</summary>
@@ -272,7 +273,7 @@ python3 scripts/check_style.py
 
 ### 原生 Canvas 白板
 
-不需要装第三方插件。需要画高密度的专题知识地图时，直接让 AI 在 `03-outputs/` 里生成 `.canvas` 文件即可（自动生成需要 AI 客户端额外安装全局 `json-canvas` 技能，不随仓库克隆自带）。
+不需要装第三方插件。需要画高密度的专题知识地图时，直接让 AI 按内置的 [`json-canvas`](.agents/skills/json-canvas/SKILL.md) 技能在 `03-outputs/` 里生成 `.canvas` 文件即可（源自官方 [`obsidianmd/obsidian-skills`](https://github.com/obsidianmd/obsidian-skills)，同步方式见上文）。
 
 ### QMD 本地语义检索
 
