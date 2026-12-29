@@ -115,6 +115,16 @@ Every ~5 ingests, the agent reminds you that a lint run may be useful, but never
 
 If a lint run or daily browsing surfaces a page that needs to be **renamed, merged, or split**, the agent never changes page identity during ingest or lint—it runs the dedicated `migrate` workflow instead: auditing incoming links (including checking whether any read-only `01-raw/` file links to the page), proposing an exact mapping for your approval, preferring Obsidian CLI so links update cleanly (keeping merged source pages as `status: superseded` by default rather than silently deleting them), and resetting `reviewed: false` on every touched page.
 
+### Which Workflow Handles Which Update
+
+When maintaining `02-wiki/`, different kinds of updates belong to different workflows—pick the entry point that matches what you want to change:
+
+- **Fold new sources or perspectives into existing pages**: run `ingest`. This is the primary entry point for growing the wiki—during ingest, the agent checks existing pages first and merges new evidence, examples, or counterpoints into matching concept and entity pages rather than only creating new ones.
+- **Synthesize across pages, write comparisons, or lock a snapshot**: run `query`. Use it to compile scattered notes into an `01-overview/` summary or `04-comparisons/` page, or to finalize a mature page as `status: archived`. Before drafting a deliverable in `03-outputs/`, it usually helps to build an overview or comparison page here first as source material.
+- **Change page identity or structure**: run `migrate`. Renaming a page, merging duplicates, or splitting an overgrown page is always handled as a standalone step so the agent can audit incoming links and update the index and manifest cleanly, separate from routine ingest or lint runs.
+- **Clean up bookkeeping, merge fragmented tags, or add conflict markers**: run `lint`. Use it to fix index drift, formatting issues, and scattered tags, or to add contradiction callouts and outdated status markers from the health-check report.
+- **Tweak wording, fix small mistakes, or add your own notes on a single page**: edit directly in Obsidian during review, then check **已核验 (Reviewed)** (`reviewed: true`) in [review-board.base](review-board.base). If QMD search is enabled, run `python3 scripts/wiki_qmd.py sync` afterward (pass `--no-embed` for BM25-only setups) so the index reflects your edits.
+
 ## Reviewing AI-Written Pages
 
 ### 3-Point Review Checklist
