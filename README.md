@@ -45,6 +45,8 @@ The workflow rules live in [AGENTS.md](AGENTS.md) and `.agents/`, backed by zero
 - `02-wiki/` (Structured Wiki): Interlinked Markdown pages maintained by AI across five page types, paired with `index.md` and `log.md`.
 - `03-outputs/` (On-Demand Deliverables): Reports, handbooks, Marp slide decks, or Canvas boards synthesized from `02-wiki/` when a topic matures.
 
+This pipeline is designed for material that benefits from multi-source cross-checking, provenance tracking, and long-term synthesis—you do not need to send every file through it. Personal handbooks, SOPs, and checklists that you open daily and edit in place rely on linear reading and quick updates, so keep maintaining them directly as living documents instead of breaking them into `02-wiki/` only to re-export a copy. For how to split the two tracks, see [Wiki Pages vs. Living Handbooks](user-guide.en.md#wiki-pages-vs-living-handbooks) in the user guide.
+
 ## Data and Privacy Boundaries
 
 > ❗ **Important**
@@ -194,6 +196,8 @@ Upstream code retains its original license. Third-party product names and remote
 - `01-raw/`（原文归档）：默认按 `YYYY/MM/` 时间分桶归档原稿，登记 SHA256 哈希以便校验检测改动；图片附件单独存放在 `01-raw/assets/images/`。
 - `02-wiki/`（结构化知识页）：由 AI 维护综述、概念、实体、比较、来源五类互联页面，并同步本地 `index.md` 与 `log.md`。
 - `03-outputs/`（按需成品）：主题成熟后基于 `02-wiki/` 生成报告、手册、Marp 幻灯片或 Canvas 白板。
+
+这套流转适合处理需要多源印证、溯源和长期沉淀的资料，不必把所有文件都送进整条链路。个人工作手册、SOP 或操作清单这类每天翻看、随时原地修改的文档，重点是一页直读和方便更新，直接当作活文档维护即可，不必拆散放进 `02-wiki/` 再重新导出成品；具体边界与分流方式见使用指南的「[Wiki 与活手册的分工](user-guide.md#wiki-与活手册的分工)」。
 
 ## 数据与隐私边界
 

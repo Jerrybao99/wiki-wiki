@@ -40,6 +40,22 @@ To keep original sources intact and every synthesized claim traceable, the repos
 - **Contradictions preserved, never silently overwritten**: Conflicting claims are placed side by side inside `> [!contradiction]` callouts and tagged with `"矛盾"`. Superseded conclusions stay in place under `> **Status: Outdated (YYYY-MM-DD)**` or `> **Status: Disputed**`.
 - **Zero-dependency Python checks**: Three standard-library scripts guard structure (`verify_wiki.py`), factual candidates (`check_evidence.py`), and mechanical Markdown style (`check_style.py`). Ingest runs structure and evidence checks; lint runs all three (see [Local Verification and Troubleshooting](#local-verification-and-troubleshooting)).
 
+### Wiki Pages vs. Living Handbooks
+
+The safeguards above—SHA256-hashed originals, review gates, and dated output snapshots—are built to turn multi-source raw material into a traceable knowledge graph. They do not mean every file in your vault has to pass through `00-inbox/ → 01-raw/ → 02-wiki/ → 03-outputs/`. Personal handbooks, SOPs, and checklists that you consult daily and edit in place serve a different goal: linear reading and low-friction updates.
+
+| Dimension | Living Handbooks (Playbooks / SOPs / Checklists) | `02-wiki/` Pages |
+| :-- | :-- | :-- |
+| Primary goal | Fast lookup and step-by-step execution | Cross-source synthesis, concept reuse, and long-term compounding |
+| Structure | Linear and self-contained, keeping workflow context intact | Interlinked graph split across five structured page types |
+| Update style | Edited in place to keep one current working version | Incrementally compiled from new originals, preserving provenance and conflicts |
+
+Split your material by how it evolves, and bridge the two tracks lightly when useful:
+
+- **Keep living handbooks intact**: Distilled personal playbooks and operational checklists that change frequently work best as single, editable documents. Splitting procedural steps into atomic notes breaks workflow context, and running every small edit through archival, review, and re-export adds unnecessary friction.
+- **Send multi-source and complex material through the Wiki pipeline**: External articles, multi-source research, dense theory, and contested topics benefit most from `00-inbox/ → 01-raw/ → 02-wiki/`. Provenance checks, contradiction markers, and cross-linking pay off here, and mature topics can later feed `03-outputs/`.
+- **Bridge lightly when you want cross-pollination**: If you want lessons from a handbook to connect with external sources or appear in `query` results, you do not need to dismantle the whole document. Extract only individual principles that recur across domains, or archive an occasional milestone snapshot once a handbook stabilizes—then fold any new insights from the wiki straight back into your living handbook.
+
 ### Required Runtime Literals
 
 Even if you prompt your AI agent in English and write English wiki bodies, `scripts/verify_wiki.py`, `review-board.base`, and the default workflows currently rely on the following exact literals. The Scope column states what the scripts actually check; everything else is a workflow convention the agent must still follow.
