@@ -51,11 +51,12 @@
    - `related` 列出核心支撑页面（YAML 双链加引号，如 `"[[概念_示例]]"`）。
 4. 同步更新 `02-wiki/index.md` 对应章节，并在本次 `02-wiki/log.md` 条目下补 `- 沉淀: [[文件名]]`。
 5. 运行 `python3 scripts/verify_wiki.py`（必须 0 FAIL）与 `python3 scripts/check_evidence.py <新页面>` 复核证据。
+6. **移交看板审阅**：列出本次新建或更新的全部待核验（`reviewed: false`）页面清单，提示用户打开根目录 `review-board.base`（「未核验」视图）通读验收并勾选 `reviewed: true`（或提出修改意见）。
 
 ### 5. 定稿与时点快照保护
 
 - 用户明确说「定稿」或「归档为快照」时，将该页 Frontmatter 改为 `status: archived`、`reviewed: false` 并更新 `updated`（遵循人工核验门禁，由用户在看板确认后改回 `true`）。
-- 在 `02-wiki/log.md` 中记录该定稿动作，并复跑 `python3 scripts/verify_wiki.py` 确认 0 FAIL。
+- 在 `02-wiki/log.md` 中记录该定稿动作，复跑 `python3 scripts/verify_wiki.py` 确认 0 FAIL，并列出该待核验页面提示用户前往 `review-board.base` 勾选 `reviewed: true`。
 - 此后日常 `ingest` 不再改动该 `archived` 页面正文；若新资料推翻旧结论，另建新版本页面，并在下次 `lint` 时提示「快照可能过时」，由用户决定是否新建替代页或标为 `superseded`。
 
 ---
@@ -73,6 +74,7 @@
 - `02-wiki/` 内的页面、索引与日志均已被 `.gitignore` 忽略，**不执行 Git 提交**（严禁 `git add -f` 推送个人内容到公开远程）。
 - **必做收尾**：每次查询（含纯问答）完成后，均须确认 `02-wiki/log.md` 已追加本次记录，并运行 `python3 scripts/verify_wiki.py` 确认 0 FAIL（确保新增日志本身符合格式与时序）。
 - **条件同步语义索引（仅沉淀新页分支）**：**仅当本次查询沉淀了新 `02-wiki/` 页面**时运行 `python3 scripts/wiki_qmd.py sync`（未安装 `.qmd/` 时自动 `[qmd:skip]` 跳过；若用户明确选择仅 BM25 检索、未启用向量模型，改为运行 `python3 scripts/wiki_qmd.py sync --no-embed`，不自动触发向量生成；失败须响亮告警并给出恢复命令）。**纯问答仅改动 `02-wiki/log.md`，不触发 `sync`。**
+- **移交看板人工核验（仅写入内容页分支）**：**当本次查询新建、更新了 `02-wiki/` 内容页或执行了定稿（`status: archived`）**时，向用户列出全部待核验（`reviewed: false`）页面清单，说明当前处于「已落盘、待人工核验」状态，提示打开根目录 `review-board.base`（「未核验」视图）审阅并勾选 `reviewed: true`（或提出修改意见），待用户核验打勾（或明确延后集中审阅）才算真正结束本次写入。**纯问答未改动内容页，不触发看板移交。**
 
 ---
 
